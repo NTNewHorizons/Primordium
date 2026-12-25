@@ -9,6 +9,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
 
 import com.ntnewhorizons.primordium.Primordium;
+import com.ntnewhorizons.primordium.recipe.Recipes;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -50,7 +51,10 @@ public class ItemMulti extends ItemPrim {
     @Override
     @SideOnly(Side.CLIENT)
     public void getSubItems(Item item, CreativeTabs tab, List list) {
-        for (int i = 0; i < names.length; i++) list.add(new ItemStack(item, 1, i));
+        for (int i = 0; i < names.length; i++) {
+            ItemStack stack = new ItemStack(item, 1, i);
+            if (!Recipes.isStandIn(stack)) list.add(stack);
+        }
     }
 
     @Override

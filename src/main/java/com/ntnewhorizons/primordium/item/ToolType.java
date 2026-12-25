@@ -12,10 +12,8 @@ public enum ToolType {
     SAW(false, 100, "X    ", "XX   ", "XXX  ", " XXX ", "  XX "),
     JAVELIN(true, 100, "XXX  ", "XXXX ", "XXXXX", " XXX ", "  X  "),
     MACE(false, 200, "  X  ", " XXX ", " XXX ", " XXX ", "  X  "),
-    CHISEL(false, 100, "  X  ", "  X  ", "  X  ", "  X  ", "  X  "),
     SCYTHE(false, 100, "XXXX ", " XXXX", "   XX", "    X", "     "),
-    PROPICK(false, 100, "XXXXX", "X    ", "X    ", "     ", "     "),
-    TROWEL(false, 100, "  X  ", " XXX ", " XXX ", "XXXXX", "XXXXX");
+    PROPICK(false, 100, "XXXXX", "X    ", "X    ", "     ", "     ");
 
     public final boolean stone;
     public final boolean metal = true;

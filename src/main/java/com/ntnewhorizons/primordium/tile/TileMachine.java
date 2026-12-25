@@ -32,8 +32,9 @@ public abstract class TileMachine extends TileInv {
 
     public void addLines(List<String> lines) {}
 
-    public String[] getButtons() {
-        return new String[0];
+    /** Buttons are numbered, their pictures are the window's business */
+    public int getButtons() {
+        return 0;
     }
 
     public void press(int button, EntityPlayer player) {}
@@ -41,10 +42,6 @@ public abstract class TileMachine extends TileInv {
     /** Nothing can be put in these by hand */
     public boolean isOutput(int slot) {
         return false;
-    }
-
-    public int getSlotLimit(int slot) {
-        return 64;
     }
 
     /** Right click with something in hand, before the window opens. True when that was all. */

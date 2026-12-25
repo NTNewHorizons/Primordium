@@ -63,13 +63,6 @@ public class Progress {
         Achievement torch = add("torch", 2, -2, PBlocks.torch, rock, null);
         Achievement vessel = add("vessel", 4, 0, PItems.vessel, tool, null);
         add("leather", 4, -2, Items.leather, tool, null);
-        add(
-            "cheese",
-            6,
-            -2,
-            PItems.food.stack("cheese", 1),
-            vessel,
-            s -> s.isItemEqual(PItems.food.stack("cheese", 1)));
         Achievement copper = add(
             "copper",
             6,
@@ -84,7 +77,6 @@ public class Progress {
             tool(PMaterial.BRONZE, ToolType.PICKAXE),
             copper,
             madeOf(PMaterial.BRONZE));
-        add("millstone", 8, 2, PBlocks.millstone, bronze, null);
         Achievement bloom = add("bloom", 10, 0, PItems.bloom, bronze, null);
         Achievement iron = add("iron", 10, 2, Items.iron_ingot, bloom, null);
         add(
@@ -94,8 +86,6 @@ public class Progress {
             tool(PMaterial.STEEL, ToolType.SWORD),
             iron,
             s -> Recipes.isOre(s, "ingotSteel") || madeOf(PMaterial.STEEL).test(s));
-        add("glass", 6, 2, PItems.blowpipe, vessel, s -> s.getItem() == PItems.jar || s.getItem() == PItems.lens);
-        add("gem", 8, -2, PItems.gem, copper, null);
         AchievementPage.registerAchievementPage(
             new AchievementPage(
                 "Primordium",

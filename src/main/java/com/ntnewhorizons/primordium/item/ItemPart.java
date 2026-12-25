@@ -12,16 +12,14 @@ import com.ntnewhorizons.primordium.heat.Metal;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
-/** Half-finished metal: sheets, rods, double ingots. Metadata is the metal, one grey texture gets tinted. */
+/** Half-finished metal: sheets and double ingots. Metadata is the metal. */
 public class ItemPart extends ItemPrim {
 
     public enum Kind {
 
         DOUBLE_INGOT("ingotDouble", 200),
         SHEET("sheet", 200),
-        DOUBLE_SHEET("sheetDouble", 400),
-        ROD("rod", 50),
-        LAMP_FRAME(null, 100);
+        DOUBLE_SHEET("sheetDouble", 400);
 
         public final String dict;
         public final int units;
@@ -44,7 +42,7 @@ public class ItemPart extends ItemPrim {
         super(kind.id());
         this.kind = kind;
         setHasSubtypes(true);
-        setMaxStackSize(kind == Kind.ROD ? 64 : 16);
+        setMaxStackSize(16);
     }
 
     public static Metal metal(ItemStack stack) {
@@ -52,9 +50,9 @@ public class ItemPart extends ItemPrim {
         return Metal.values()[meta >= 0 && meta < Metal.values().length ? meta : 0];
     }
 
-    /** Nickel is only an ingredient, so it has no parts and nothing here can stand in for it */
+    /** Only what tools, armor and anvils are made of is worked into parts */
     public static boolean exists(Metal metal) {
-        return metal != Metal.NICKEL && metal != Metal.PIG_IRON;
+        return metal == Metal.COPPER || metal == Metal.BRONZE || metal == Metal.IRON || metal == Metal.STEEL;
     }
 
     @Override
@@ -62,18 +60,13 @@ public class ItemPart extends ItemPrim {
         return StatCollector.translateToLocalFormatted("part.primordium." + kind.id(), metal(stack).getName());
     }
 
-    /** TerraFirmaCraft has no rods or lamp frames, these take a plain picture in the metal's colour */
-    private boolean isTinted() {
-        return kind == Kind.ROD || kind == Kind.LAMP_FRAME;
-    }
-
     @Override
     @SideOnly(Side.CLIENT)
     public void registerIcons(net.minecraft.client.renderer.texture.IIconRegister register) {
         icons = new net.minecraft.util.IIcon[Metal.values().length];
-        for (Metal metal : Metal.values()) if (exists(metal)) icons[metal.ordinal()] = register.registerIcon(
-            isTinted() ? kind == Kind.ROD ? "stick" : "flower_pot" : "primordium:" + kind.id() + "_" + metal.id());
-        itemIcon = icons[0];
+        for (Metal metal : Metal.values()) if (exists(metal))
+            icons[metal.ordinal()] = register.registerIcon("primordium:" + kind.id() + "_" + metal.id());
+        itemIcon = icons[Metal.COPPER.ordinal()];
     }
 
     @Override
@@ -86,11 +79,5 @@ public class ItemPart extends ItemPrim {
     @SideOnly(Side.CLIENT)
     public void getSubItems(Item item, CreativeTabs tab, List list) {
         for (Metal metal : Metal.values()) if (exists(metal)) list.add(new ItemStack(item, 1, metal.ordinal()));
-    }
-
-    @Override
-    @SideOnly(Side.CLIENT)
-    public int getColorFromItemStack(ItemStack stack, int pass) {
-        return isTinted() ? metal(stack).color : 0xFFFFFF;
     }
 }

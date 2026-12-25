@@ -12,6 +12,6 @@ public class Net {
 
     public static void register() {
         WRAPPER.registerMessage(PacketStatus.Handler.class, PacketStatus.class, 0, Side.CLIENT);
-        WRAPPER.registerMessage(PacketPlace.Handler.class, PacketPlace.class, 1, Side.SERVER);
+        WRAPPER.registerMessage(PacketDrink.Handler.class, PacketDrink.class, 1, Side.SERVER);
     }
 }

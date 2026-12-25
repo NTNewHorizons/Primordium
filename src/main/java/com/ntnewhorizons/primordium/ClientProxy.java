@@ -26,11 +26,7 @@ public class ClientProxy extends CommonProxy {
             com.ntnewhorizons.primordium.tile.TileMoldTable.class,
             new com.ntnewhorizons.primordium.tile.render.RenderItems());
         com.ntnewhorizons.primordium.tile.render.RenderItems items = new com.ntnewhorizons.primordium.tile.render.RenderItems();
-        ClientRegistry.bindTileEntitySpecialRenderer(com.ntnewhorizons.primordium.tile.TileRack.class, items);
-        ClientRegistry.bindTileEntitySpecialRenderer(com.ntnewhorizons.primordium.tile.TilePlaced.class, items);
-        ClientRegistry.bindTileEntitySpecialRenderer(
-            com.ntnewhorizons.primordium.mech.TileWheel.class,
-            new com.ntnewhorizons.primordium.mech.RenderWheel());
+        ClientRegistry.bindTileEntitySpecialRenderer(com.ntnewhorizons.primordium.tile.TileCampfire.class, items);
         com.ntnewhorizons.primordium.block.Shapes.renderId = cpw.mods.fml.client.registry.RenderingRegistry
             .getNextAvailableRenderId();
         com.ntnewhorizons.primordium.block.Shapes.flatId = cpw.mods.fml.client.registry.RenderingRegistry
@@ -39,21 +35,15 @@ public class ClientProxy extends CommonProxy {
             .registerBlockHandler(new com.ntnewhorizons.primordium.block.Shapes.Renderer());
         cpw.mods.fml.client.registry.RenderingRegistry
             .registerBlockHandler(new com.ntnewhorizons.primordium.block.GroundModel.Renderer());
-        com.ntnewhorizons.primordium.building.BlockCarved.renderId = cpw.mods.fml.client.registry.RenderingRegistry
+        com.ntnewhorizons.primordium.block.Shapes.campfireId = cpw.mods.fml.client.registry.RenderingRegistry
             .getNextAvailableRenderId();
         cpw.mods.fml.client.registry.RenderingRegistry
-            .registerBlockHandler(new com.ntnewhorizons.primordium.building.RenderCarved());
+            .registerBlockHandler(new com.ntnewhorizons.primordium.block.CampfireRenderer());
         com.ntnewhorizons.primordium.player.Hud hud = new com.ntnewhorizons.primordium.player.Hud();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(hud);
-        FMLCommonHandler.instance()
-            .bus()
-            .register(hud);
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.ntnewhorizons.primordium.entity.EntityThrownItem.class,
             new com.ntnewhorizons.primordium.entity.RenderThrownItem());
-        cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
-            com.ntnewhorizons.primordium.entity.EntityCoracle.class,
-            new com.ntnewhorizons.primordium.entity.RenderCoracle());
     }
 
     @SubscribeEvent

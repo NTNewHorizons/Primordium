@@ -2,9 +2,8 @@ package com.ntnewhorizons.primordium.gui;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.ICrafting;
-import net.minecraft.inventory.Slot;
-import net.minecraft.item.ItemStack;
 
+import com.ntnewhorizons.primordium.Primordium;
 import com.ntnewhorizons.primordium.recipe.AnvilRecipe;
 import com.ntnewhorizons.primordium.tile.TileAnvil;
 
@@ -13,9 +12,8 @@ import cpw.mods.fml.relauncher.SideOnly;
 
 public class ContainerAnvil extends ContainerPrim {
 
-    public static final int PREVIOUS = 8;
-    public static final int NEXT = 9;
     public static final int WELD = 10;
+    public static final int PLAN = 11;
 
     public final TileAnvil tile;
     public int target;
@@ -24,27 +22,27 @@ public class ContainerAnvil extends ContainerPrim {
     public ContainerAnvil(EntityPlayer player, TileAnvil tile) {
         super(player);
         this.tile = tile;
-        addSlotToContainer(new SlotValid(tile, TileAnvil.INPUT, 12, 22));
-        addSlotToContainer(new SlotValid(tile, TileAnvil.HAMMER, 12, 44));
-        addSlotToContainer(new Slot(tile, TileAnvil.OUTPUT, 148, 33) {
-
-            @Override
-            public boolean isItemValid(ItemStack stack) {
-                return false;
-            }
-        });
-        addSlotToContainer(new SlotValid(tile, TileAnvil.WELD, 12, 66));
-        addSlotToContainer(new SlotValid(tile, TileAnvil.FLUX, 148, 59));
-        addPlayerSlots(122, false);
+        addSlotToContainer(new SlotValid(tile, TileAnvil.INPUT, 22, 76));
+        addSlotToContainer(new SlotValid(tile, TileAnvil.HAMMER, 138, 76));
+        addSlotToContainer(new SlotValid(tile, TileAnvil.WELD, 22, 20));
+        addSlotToContainer(new SlotValid(tile, TileAnvil.FLUX, 22, 38));
+        addPlayerSlots(125, false);
     }
 
     @Override
     public boolean enchantItem(EntityPlayer user, int button) {
         if (button >= 0 && button < AnvilRecipe.MOVES.length) tile.hit(button, user);
-        else if (button == PREVIOUS) tile.changePlan(-1);
-        else if (button == NEXT) tile.changePlan(1);
         else if (button == WELD) tile.weld(user);
-        else return false;
+        else if (button == PLAN) {
+            user.openGui(
+                Primordium.instance,
+                GuiHandler.ANVIL_PLAN,
+                tile.getWorldObj(),
+                tile.xCoord,
+                tile.yCoord,
+                tile.zCoord);
+            return true;
+        } else return false;
         detectAndSendChanges();
         return true;
     }

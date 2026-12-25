@@ -12,7 +12,9 @@ import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ChunkCoordinates;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.MathHelper;
+import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
@@ -20,6 +22,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.world.BlockEvent;
 
+import com.ntnewhorizons.primordium.block.BlockCharcoal;
 import com.ntnewhorizons.primordium.block.BlockTile;
 import com.ntnewhorizons.primordium.block.PBlocks;
 import com.ntnewhorizons.primordium.heat.ItemHeat;
@@ -57,10 +60,6 @@ public class EventHandler {
             return;
         }
         if (event.action != PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK) return;
-        if (TileAnvil.isHammer(held) && world.getBlock(event.x, event.y, event.z) == Blocks.obsidian) {
-            splitObsidian(event, held);
-            return;
-        }
         if (event.face != 1) return;
 
         int x = event.x;
@@ -72,6 +71,11 @@ public class EventHandler {
                 held.damageItem(1, player);
             }
             world.playSoundEffect(x + 0.5, y + 0.5, z + 0.5, "dig.stone", 1F, 0.7F);
+            Primordium.proxy.takeClick(event);
+            return;
+        }
+        if (BlockCharcoal.isCharcoal(held) && (player.isSneaking() || BlockTile.walled(world, x, y + 1, z))
+            && PBlocks.charcoal.start(world, x, y, z, held, player)) {
             Primordium.proxy.takeClick(event);
             return;
         }
@@ -120,22 +124,6 @@ public class EventHandler {
             if (ItemHeat.quench(stack, event.world, entity.posX, entity.posY, entity.posZ))
                 entity.setEntityItemStack(stack);
         }
-    }
-
-    /** A stone hammer is enough to break obsidian into shards */
-    private static void splitObsidian(PlayerInteractEvent event, ItemStack hammer) {
-        World world = event.world;
-        if (!world.isRemote) {
-            world.func_147480_a(event.x, event.y, event.z, false);
-            BlockTile.drop(
-                world,
-                event.x,
-                event.y,
-                event.z,
-                new ItemStack(PItems.material.get("obsidian_shard"), 3 + world.rand.nextInt(3)));
-            hammer.damageItem(5, event.entityPlayer);
-        }
-        Primordium.proxy.takeClick(event);
     }
 
     private static boolean isAxe(ItemStack stack) {
@@ -231,6 +219,11 @@ public class EventHandler {
     public void onTooltip(ItemTooltipEvent event) {
         float temp = ItemHeat.get(event.itemStack);
         if (temp > 0) event.toolTip.add(ItemHeat.describe(temp));
+        String tip = BlockCharcoal.isCharcoal(event.itemStack) ? "tip.primordium.charcoal"
+            : event.itemStack.getItem() == PItems.grill || event.itemStack.getItem() == PItems.pot
+                ? "tip.primordium.campfire_part"
+                : null;
+        if (tip != null) event.toolTip.add(EnumChatFormatting.GRAY + StatCollector.translateToLocal(tip));
     }
 
     @SubscribeEvent

@@ -1,37 +1,50 @@
 package com.ntnewhorizons.primordium.gui;
 
-import com.ntnewhorizons.primordium.tile.TileFirepit;
+import com.ntnewhorizons.primordium.tile.TileCampfire;
 
 public class GuiFire extends GuiPrim {
 
-    private static final int MAX = 1800;
-
+    private static final int BOTTOM = 76;
     private final ContainerFire container;
+    private final TileCampfire campfire;
+    /** Left edge of the thermometer's scale */
+    private final int scale;
 
     public GuiFire(ContainerFire container) {
-        super(container);
+        super(container, getTexture(container));
         this.container = container;
+        campfire = container.tile instanceof TileCampfire ? (TileCampfire) container.tile : null;
+        scale = campfire == null ? 8 : 30;
+    }
+
+    private static String getTexture(ContainerFire container) {
+        if (!(container.tile instanceof TileCampfire)) return "forge";
+        return container.top == TileCampfire.POT ? "campfire_pot"
+            : container.top == TileCampfire.GRILL ? "campfire_grill" : "campfire";
     }
 
     @Override
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-        boolean pit = container.tile instanceof TileFirepit;
-        title(tr(pit ? "tile.primordium.firepit.name" : "tile.primordium.forge.name"));
-        if (inside(guiLeft + 8, guiTop + 18, 8, 54, mouseX, mouseY))
-            drawCreativeTabHoveringText((int) container.tile.temp + " C", mouseX - guiLeft, mouseY - guiTop);
+        labels(tr(campfire == null ? "tile.primordium.forge.name" : "tile.primordium.campfire.name"));
+        if (container.top == TileCampfire.POT) {
+            if (campfire.boiled > 0) centered(tr("gui.primordium.boiling"), 118, 80, TEXT);
+            if (campfire.liquid != null && over(121, 30, 41, 28, mouseX, mouseY))
+                tip(campfire.liquid.getName() + " " + campfire.amount + " mB", mouseX, mouseY);
+        }
+        temperatureTip(scale, BOTTOM, container.tile.temp, mouseX, mouseY);
     }
 
     @Override
     protected void drawMachine(int x, int y, int mouseX, int mouseY) {
-        float temp = container.tile.temp / MAX;
-        bar(x + 8, y + 18, 8, 54, temp, temp > 0.6F ? 0xFFFFD040 : temp > 0.3F ? 0xFFFF7A20 : 0xFFB03020);
-        float burn = container.tile.burnTotal <= 0 ? 0 : container.tile.burnLeft / (float) container.tile.burnTotal;
-        if (container.tile instanceof TileFirepit) {
-            bar(x + 68, y + 26, 6, 36, burn, 0xFFFF9030);
-            drawRect(x + 112, y + 41, x + 130, y + 45, 0xFF8B8B8B);
-            for (int i = 0; i < 6; i++) drawRect(x + 128 + i, y + 37 + i, x + 129 + i, y + 49 - i, 0xFF8B8B8B);
-        } else {
-            bar(x + 142, y + 53, 6, 18, burn, 0xFFFF9030);
+        pointer(x + scale, y + BOTTOM, container.tile.temp);
+        if (container.top != TileCampfire.POT) return;
+        if (container.tile.temp > 0)
+            for (int i = 0; i < 3; i++) drawTexturedModalRect(x + 121 + i * 15, y + 58, 192, 0, 13, 13);
+        if (campfire.boiled > 0) {
+            int height = (int) Math.ceil(campfire.boiled % 35 / 35F * 20);
+            for (int left = 131; left <= 144; left += 13)
+                drawTexturedModalRect(x + left, y + 30 - height, 193, 37 - height, 11, height);
         }
+        if (campfire.liquid != null && campfire.amount > 0) fill(x + 133, y + 33, 20, 6, 1, campfire.liquid);
     }
 }

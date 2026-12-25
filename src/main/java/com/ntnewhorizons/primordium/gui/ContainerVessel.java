@@ -30,7 +30,7 @@ public class ContainerVessel extends ContainerPrim {
         }
         loading = false;
         for (int i = 0; i < ItemVessel.SLOTS; i++)
-            addSlotToContainer(new Slot(inv, i, 71 + (i & 1) * 18, 20 + (i >> 1) * 18) {
+            addSlotToContainer(new Slot(inv, i, 71 + (i & 1) * 18, 23 + (i >> 1) * 18) {
 
                 @Override
                 public boolean isItemValid(ItemStack stack) {

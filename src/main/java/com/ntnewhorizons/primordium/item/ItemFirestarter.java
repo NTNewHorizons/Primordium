@@ -16,6 +16,8 @@ import net.minecraft.world.World;
 
 import com.ntnewhorizons.primordium.block.IIgnitable;
 import com.ntnewhorizons.primordium.block.PBlocks;
+import com.ntnewhorizons.primordium.recipe.Recipes;
+import com.ntnewhorizons.primordium.tile.TileCampfire;
 
 public class ItemFirestarter extends ItemPrim {
 
@@ -45,7 +47,7 @@ public class ItemFirestarter extends ItemPrim {
         return stack;
     }
 
-    /** Torches and firepits have no collision box and the usual ray goes through them */
+    /** Torches and campfires have no collision box and the usual ray goes through them */
     private MovingObjectPosition getTarget(World world, EntityPlayer player) {
         double eye = player.posY + (world.isRemote ? 0 : player.getEyeHeight());
         Vec3 from = Vec3.createVectorHelper(player.posX, eye, player.posZ);
@@ -86,15 +88,16 @@ public class ItemFirestarter extends ItemPrim {
             return stack;
         }
         if (hit.sideHit == 1 && world.isAirBlock(x, y + 1, z) && World.doesBlockHaveSolidTopSurface(world, x, y, z)) {
-            tryFirepit(world, x, y + 1, z, chance);
+            tryCampfire(world, x, y + 1, z, chance);
         }
         return stack;
     }
 
-    /** Three sticks on the ground make a firepit, straw helps it catch */
-    public static boolean tryFirepit(World world, int x, int y, int z, int chance) {
+    /** Three sticks and a log on the ground make a campfire, straw helps it catch */
+    public static boolean tryCampfire(World world, int x, int y, int z, int chance) {
         int sticks = 0;
         int straw = 0;
+        ItemStack log = null;
         List<EntityItem> items = world.getEntitiesWithinAABB(
             EntityItem.class,
             AxisAlignedBB.getBoundingBox(x - 0.5, y, z - 0.5, x + 1.5, y + 1, z + 1.5));
@@ -102,13 +105,19 @@ public class ItemFirestarter extends ItemPrim {
             ItemStack stack = entity.getEntityItem();
             if (stack.getItem() == Items.stick) sticks += stack.stackSize;
             if (stack.getItem() == PItems.straw) straw += stack.stackSize;
+            if (Recipes.isLog(stack)) log = stack;
         }
-        if (sticks < 3 || world.rand.nextInt(100) >= chance + (straw > 0 ? 20 : -20)) return false;
-
+        if (sticks < 3 || log == null) return false;
+        if (world.rand.nextInt(100) >= chance + Math.min(50, straw * 10) - (straw == 0 ? 10 : 0)) return false;
+        world.setBlock(x, y, z, PBlocks.campfire, 0, 3);
+        TileCampfire fire = (TileCampfire) world.getTileEntity(x, y, z);
+        ItemStack one = log.copy();
+        one.stackSize = 1;
+        fire.addLog(one);
         take(items, Items.stick, 3);
-        take(items, PItems.straw, 1);
-        world.setBlock(x, y, z, PBlocks.firepit, 1, 3);
-        PBlocks.firepit.ignite(world, x, y, z);
+        take(items, PItems.straw, 5);
+        take(items, log.getItem(), 1);
+        fire.light();
         return true;
     }
 

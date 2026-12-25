@@ -55,7 +55,7 @@ public class ItemDrinkware extends ItemPrim {
             || BiomeDictionary.isBiomeOfType(biome, BiomeDictionary.Type.BEACH);
     }
 
-    /** One sip goes into the dough, the jug stays in the grid */
+    /** One sip is used up, the jug stays in the grid */
     @Override
     public boolean hasContainerItem(ItemStack stack) {
         return true;
@@ -104,7 +104,6 @@ public class ItemDrinkware extends ItemPrim {
         if (world.isRemote || liquid == null) return stack;
         PrimPlayer data = PrimPlayer.get(player);
         data.drink(liquid.water);
-        data.drunk = Math.min(20000, data.drunk + liquid.alcohol);
         set(stack, liquid, getSips(stack) - 1);
         return stack;
     }

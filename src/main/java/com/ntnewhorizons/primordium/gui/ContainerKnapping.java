@@ -23,7 +23,7 @@ public class ContainerKnapping extends ContainerPrim {
     public ContainerKnapping(EntityPlayer player, Knapping.Material material) {
         super(player);
         this.material = material;
-        addSlotToContainer(new Slot(result, 0, 128, 45) {
+        addSlotToContainer(new Slot(result, 0, 128, 46) {
 
             @Override
             public boolean isItemValid(ItemStack stack) {
@@ -36,7 +36,7 @@ public class ContainerKnapping extends ContainerPrim {
                 super.onPickupFromSlot(user, stack);
             }
         });
-        addPlayerSlots(102, true);
+        addPlayerSlots(104, true);
     }
 
     @Override

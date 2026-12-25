@@ -23,12 +23,11 @@ import com.ntnewhorizons.primordium.item.ItemVessel;
 
 import api.hbm.tile.IHeatSource;
 
-/** Slots 0-3 melt, 4 is a mold or vessel, 5 comes out filled. Heated from below. */
+/** Slots 0-8 melt, 9 is a mold or vessel that gets filled. Heated from below. */
 public class TileCrucible extends TileMachine {
 
     public static final int MAX = 3000;
-    private static final int MOLD = 4;
-    private static final int FILLED = 5;
+    public static final int MOLD = 9;
     private static final int TOP_HEAT = 1700;
 
     public final Map<Metal, Integer> parts = new EnumMap<>(Metal.class);
@@ -36,22 +35,30 @@ public class TileCrucible extends TileMachine {
     private boolean pouring;
 
     public TileCrucible() {
-        super(6, Metal.values().length + 2);
+        super(10, Metal.values().length + 2);
     }
 
     @Override
     public int[][] getLayout() {
-        return new int[][] { { 12, 18 }, { 30, 18 }, { 12, 36 }, { 30, 36 }, { 12, 62 }, { 48, 62 } };
+        int[][] layout = new int[10][];
+        for (int i = 0; i < MOLD; i++) layout[i] = new int[] { 26 + i % 3 * 18, 82 + i / 3 * 18 };
+        layout[MOLD] = new int[] { 152, 100 };
+        return layout;
     }
 
     @Override
     public int getGuiHeight() {
-        return 96;
+        return 139;
     }
 
     @Override
-    public String[] getButtons() {
-        return new String[] { "channel", "empty" };
+    public int getSlotLimit(int slot) {
+        return slot == MOLD ? 1 : 64;
+    }
+
+    @Override
+    public int getButtons() {
+        return 2;
     }
 
     @Override
@@ -92,7 +99,7 @@ public class TileCrucible extends TileMachine {
         if (worldObj.isRemote) return;
         float source = getHeatBelow();
         temp = temp < source ? Math.min(source, temp + 1.5F) : Math.max(source, temp - 1F);
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < MOLD; i++) {
             if (slots[i] == null) continue;
             Meltable melt = Meltable.of(slots[i]);
             if (melt == null || ItemHeat.heat(slots[i], temp, 4F) < melt.metal.melting) continue;
@@ -111,7 +118,7 @@ public class TileCrucible extends TileMachine {
 
     /** Nothing is poured while a part of the alloy is still solid */
     private boolean isMelting(float source) {
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < MOLD; i++) {
             Meltable melt = Meltable.of(slots[i]);
             if (melt != null && melt.metal.melting <= source && total() + melt.units <= MAX) return true;
         }
@@ -137,13 +144,12 @@ public class TileCrucible extends TileMachine {
 
     private void fillMold() {
         ItemStack stack = slots[MOLD];
-        if (stack == null || slots[FILLED] != null) return;
+        if (stack == null) return;
         Metal metal = getMetal();
         if (stack.getItem() instanceof ItemMold) {
             if (!ItemMold.accepts(stack, metal) || total() < ItemMold.units(stack)) return;
             take(ItemMold.units(stack));
-            slots[FILLED] = ItemMold.fill(stack, metal, temp);
-            use(MOLD, 1);
+            slots[MOLD] = ItemMold.fill(stack, metal, temp);
         } else if (stack.getItem() instanceof ItemVessel) {
             Metal inside = ItemVessel.getMetal(stack);
             if (inside != null && inside != metal || !ItemVessel.getContents(stack)
@@ -153,8 +159,6 @@ public class TileCrucible extends TileMachine {
             take(units);
             ItemVessel.setMetal(stack, metal, ItemVessel.getUnits(stack) + units);
             ItemHeat.set(stack, temp);
-            slots[FILLED] = stack;
-            slots[MOLD] = null;
         }
     }
 
@@ -209,14 +213,8 @@ public class TileCrucible extends TileMachine {
 
     @Override
     public boolean isItemValidForSlot(int slot, ItemStack stack) {
-        if (slot == MOLD) return stack.getItem() instanceof ItemVessel
-            || stack.getItem() instanceof ItemMold && ItemMold.getMetal(stack) == null;
+        if (slot == MOLD) return stack.getItem() instanceof ItemVessel || stack.getItem() instanceof ItemMold;
         return slot < MOLD && Meltable.of(stack) != null;
-    }
-
-    @Override
-    public boolean isOutput(int slot) {
-        return slot == FILLED;
     }
 
     @Override

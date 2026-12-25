@@ -8,13 +8,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.StatCollector;
 
-import com.ntnewhorizons.primordium.food.FoodRot;
 import com.ntnewhorizons.primordium.food.Liquid;
 import com.ntnewhorizons.primordium.heat.ItemHeat;
 import com.ntnewhorizons.primordium.item.ItemDrinkware;
 import com.ntnewhorizons.primordium.recipe.Brewing;
 
-/** Slot 0 goes in, slot 1 comes out. Sealed it brews and keeps food fresh. */
+/** Slot 0 soaks, 1 takes buckets and jugs, 2 gives them back. Sealed it works through the long recipes. */
 public class TileBarrel extends TileMachine {
 
     public static final int MAX = 10000;
@@ -23,20 +22,24 @@ public class TileBarrel extends TileMachine {
     public int amount;
     public boolean sealed;
     private long since;
-    private long lastDay;
 
     public TileBarrel() {
-        super(2, 4);
+        super(3, 4);
     }
 
     @Override
     public int[][] getLayout() {
-        return new int[][] { { 26, 24 }, { 26, 50 } };
+        return new int[][] { { 89, 37 }, { 35, 20 }, { 35, 54 } };
     }
 
     @Override
-    public String[] getButtons() {
-        return new String[] { "seal", "empty" };
+    public int getGuiHeight() {
+        return 96;
+    }
+
+    @Override
+    public int getButtons() {
+        return 2;
     }
 
     @Override
@@ -44,7 +47,6 @@ public class TileBarrel extends TileMachine {
         if (button == 0) {
             sealed = !sealed;
             since = worldObj.getTotalWorldTime();
-            lastDay = since / 24000;
         } else if (!sealed) {
             amount = 0;
             liquid = null;
@@ -78,53 +80,62 @@ public class TileBarrel extends TileMachine {
             drain(100);
             return true;
         }
-        if (held.getItem() == Items.water_bucket || held.getItem() == Items.milk_bucket) {
-            if (MAX - amount < 1000
-                || fill(held.getItem() == Items.water_bucket ? Liquid.WATER : Liquid.MILK, 1000) == 0) return true;
-            if (!player.capabilities.isCreativeMode) {
-                held.stackSize--;
-                give(player, new ItemStack(Items.bucket));
-            }
-            return true;
-        }
-        if (held.getItem() == Items.bucket && amount >= 1000 && (liquid == Liquid.WATER || liquid == Liquid.MILK)) {
-            ItemStack full = new ItemStack(liquid == Liquid.WATER ? Items.water_bucket : Items.milk_bucket);
+        ItemStack one = held.copy();
+        one.stackSize = 1;
+        ItemStack out = exchange(one, player.isSneaking());
+        if (out == null) return false;
+        if (held.getItem() instanceof ItemDrinkware) held.stackTagCompound = out.stackTagCompound;
+        else if (!player.capabilities.isCreativeMode) {
             held.stackSize--;
-            drain(1000);
-            give(player, full);
-            return true;
+            give(player, out);
         }
-        if (!(held.getItem() instanceof ItemDrinkware)) return false;
+        return true;
+    }
+
+    /** What this one bucket or jug turns into, null when nothing moves */
+    private ItemStack exchange(ItemStack held, boolean pour) {
+        if (held.getItem() == Items.water_bucket)
+            return MAX - amount >= 1000 && fill(Liquid.WATER, 1000) > 0 ? new ItemStack(Items.bucket) : null;
+        if (held.getItem() == Items.bucket) {
+            if (liquid != Liquid.WATER || amount < 1000) return null;
+            drain(1000);
+            return new ItemStack(Items.water_bucket);
+        }
+        if (!(held.getItem() instanceof ItemDrinkware)) return null;
         int sips = ItemDrinkware.getSips(held);
         int max = ((ItemDrinkware) held.getItem()).max;
-        if (sips > 0
-            && (player.isSneaking() || amount == 0 || liquid != ItemDrinkware.getLiquid(held) || sips == max)) {
-            int moved = fill(ItemDrinkware.getLiquid(held), sips * ItemDrinkware.SIP) / ItemDrinkware.SIP;
-            ItemDrinkware.set(held, ItemDrinkware.getLiquid(held), sips - moved);
+        Liquid inside = ItemDrinkware.getLiquid(held);
+        int moved;
+        if (sips > 0 && (pour || amount == 0 || liquid != inside || sips == max)) {
+            moved = fill(inside, sips * ItemDrinkware.SIP) / ItemDrinkware.SIP;
+            ItemDrinkware.set(held, inside, sips - moved);
         } else {
-            int moved = Math.min(max - sips, amount / ItemDrinkware.SIP);
+            moved = Math.min(max - sips, amount / ItemDrinkware.SIP);
             if (moved > 0) {
                 ItemDrinkware.set(held, liquid, sips + moved);
                 drain(moved * ItemDrinkware.SIP);
             }
         }
-        return true;
+        return moved > 0 ? held : null;
     }
 
     @Override
     public void updateEntity() {
         if (worldObj.isRemote || worldObj.getTotalWorldTime() % 20 != 0) return;
         if (!sealed) {
+            if (slots[1] != null && slots[2] == null) {
+                ItemStack out = exchange(slots[1].copy(), false);
+                if (out != null) {
+                    slots[1] = null;
+                    slots[2] = out;
+                    markDirty();
+                }
+            }
             if (worldObj.isRaining() && worldObj.canLightningStrikeAt(xCoord, yCoord + 1, zCoord))
                 fill(Liquid.WATER, 20);
             Brewing.Recipe recipe = Brewing.find(slots[0], liquid);
-            if (recipe != null && recipe.time <= 200) finish(recipe);
+            if (recipe != null && recipe.isQuick()) finish(recipe);
             return;
-        }
-        long day = worldObj.getTotalWorldTime() / 24000;
-        if (day > lastDay) {
-            FoodRot.pause(this, (int) (day - lastDay));
-            lastDay = day;
         }
         Brewing.Recipe recipe = Brewing.find(slots[0], liquid);
         if (recipe != null && worldObj.getTotalWorldTime() - since >= recipe.time) finish(recipe);
@@ -137,11 +148,14 @@ public class TileBarrel extends TileMachine {
             use(0, needed);
             liquid = recipe.to;
         } else {
-            while (slots[0] != null && amount >= recipe.amount && fits(1, recipe.output)) {
-                addTo(1, recipe.output);
-                use(0, 1);
-                drain(recipe.amount);
-            }
+            int fits = recipe.output.getMaxStackSize() / recipe.output.stackSize;
+            int soaked = Math.min(Math.min(slots[0].stackSize, fits), amount / recipe.amount);
+            if (soaked == 0) return;
+            drain(soaked * recipe.amount);
+            ItemStack left = slots[0].stackSize > soaked ? slots[0].splitStack(slots[0].stackSize - soaked) : null;
+            slots[0] = recipe.output.copy();
+            slots[0].stackSize *= soaked;
+            com.ntnewhorizons.primordium.block.BlockTile.drop(worldObj, xCoord, yCoord + 1, zCoord, left);
         }
         since = worldObj.getTotalWorldTime();
         markDirty();
@@ -149,7 +163,19 @@ public class TileBarrel extends TileMachine {
 
     @Override
     public boolean isOutput(int slot) {
-        return slot == 1;
+        return slot == 2;
+    }
+
+    @Override
+    public int getSlotLimit(int slot) {
+        return slot == 0 ? 64 : 1;
+    }
+
+    @Override
+    public boolean isItemValidForSlot(int slot, ItemStack stack) {
+        if (sealed) return false;
+        return slot == 0 || slot == 1 && (stack.getItem() == Items.water_bucket || stack.getItem() == Items.bucket
+            || stack.getItem() instanceof ItemDrinkware);
     }
 
     @Override
@@ -179,7 +205,6 @@ public class TileBarrel extends TileMachine {
         amount = nbt.getInteger("amount");
         sealed = nbt.getBoolean("sealed");
         since = nbt.getLong("since");
-        lastDay = nbt.getLong("lastDay");
     }
 
     @Override
@@ -189,6 +214,5 @@ public class TileBarrel extends TileMachine {
         nbt.setInteger("amount", amount);
         nbt.setBoolean("sealed", sealed);
         nbt.setLong("since", since);
-        nbt.setLong("lastDay", lastDay);
     }
 }

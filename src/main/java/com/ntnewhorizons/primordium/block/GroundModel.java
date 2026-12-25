@@ -26,7 +26,7 @@ import cpw.mods.fml.client.registry.ISimpleBlockRenderingHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
-/** Loose stones, ores and sticks in the shapes of TerraFirmaCraft's own model files */
+/** TerraFirmaCraft's own model files: loose stones, ores and sticks, and the parts of the campfire */
 @SideOnly(Side.CLIENT)
 public class GroundModel {
 
@@ -39,16 +39,18 @@ public class GroundModel {
 
         final float[][] corners = new float[4][];
         int side;
+        String texture;
     }
 
     private final List<Quad> quads = new ArrayList<>();
+    private JsonObject textures;
 
     public static GroundModel get(String name) {
         return LOADED.computeIfAbsent(name, GroundModel::new);
     }
 
     private GroundModel(String name) {
-        ResourceLocation file = new ResourceLocation(Primordium.MODID, "models/ground/" + name + ".json");
+        ResourceLocation file = new ResourceLocation(Primordium.MODID, "models/" + name + ".json");
         try (Reader in = new InputStreamReader(
             Minecraft.getMinecraft()
                 .getResourceManager()
@@ -57,10 +59,17 @@ public class GroundModel {
             StandardCharsets.UTF_8)) {
             JsonObject root = new JsonParser().parse(in)
                 .getAsJsonObject();
+            textures = root.getAsJsonObject("textures");
             for (JsonElement element : root.getAsJsonArray("elements")) add(element.getAsJsonObject());
         } catch (Exception e) {
             Primordium.LOG.error("Can't read " + file, e);
         }
+    }
+
+    private String getTexture(String name) {
+        if (name.startsWith("#")) name = name.substring(1);
+        return textures != null && textures.has(name) ? textures.get(name)
+            .getAsString() : name;
     }
 
     private static float[] floats(JsonArray array) {
@@ -85,6 +94,9 @@ public class GroundModel {
                 .getAsInt() / 90 : 0;
             Quad quad = new Quad();
             quad.side = side;
+            quad.texture = getTexture(
+                face.get("texture")
+                    .getAsString());
             for (int i = 0; i < 4; i++) {
                 float[] p = turn == null ? at[i] : rotate(at[i], turn);
                 float[] t = uvs[(i + shift) % 4];
@@ -166,6 +178,28 @@ public class GroundModel {
                 }
                 t.addVertexWithUV(x + cx, y + c[1], z + cz, icon.getInterpolatedU(u), icon.getInterpolatedV(v));
             }
+        }
+    }
+
+    /** Every side in its own picture. What glows is drawn at full brightness. */
+    void draw(double x, double y, double z, boolean turned, int light, Map<String, IIcon> icons, String log) {
+        Tessellator t = Tessellator.instance;
+        for (Quad quad : quads) {
+            String name = quad.texture.equals("coals") && log != null ? log : quad.texture;
+            IIcon icon = icons.get(name);
+            if (icon == null) continue;
+            boolean glows = name.equals("campfire_fire") || name.equals("hot_coals")
+                || name.equals("log_red")
+                || name.equals("log_white");
+            float shade = glows ? 1 : SHADES[quad.side];
+            t.setBrightness(glows ? 0xF000F0 : light);
+            t.setColorOpaque_F(shade, shade, shade);
+            for (float[] c : quad.corners) t.addVertexWithUV(
+                x + (turned ? 1 - c[2] : c[0]),
+                y + c[1],
+                z + (turned ? c[0] : c[2]),
+                icon.getInterpolatedU(c[3]),
+                icon.getInterpolatedV(c[4]));
         }
     }
 

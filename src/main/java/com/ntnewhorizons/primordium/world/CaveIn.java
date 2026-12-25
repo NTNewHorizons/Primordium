@@ -7,6 +7,7 @@ import net.minecraft.block.BlockFalling;
 import net.minecraft.entity.item.EntityFallingBlock;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -43,9 +44,20 @@ public class CaveIn {
         return false;
     }
 
+    /** Steel and better cut clean, so cave-ins stay in the early game */
+    private static boolean isStrong(ItemStack tool) {
+        if (tool == null) return false;
+        for (String kind : tool.getItem()
+            .getToolClasses(tool))
+            if (tool.getItem()
+                .getHarvestLevel(tool, kind) >= 3) return true;
+        return false;
+    }
+
     public static void onMined(World world, int x, int y, int z, Block mined, EntityPlayer player) {
         if (world.isRemote || player == null || player instanceof FakePlayer || player.capabilities.isCreativeMode)
             return;
+        if (isStrong(player.getHeldItem())) return;
         if (Config.landslides) for (ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS)
             slide(world, x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ, 0);
         if (isRock(mined) && y < 60 && world.rand.nextFloat() < Config.caveInChance)

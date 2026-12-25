@@ -21,13 +21,20 @@ public class Meltable {
         for (int id : OreDictionary.getOreIDs(stack)) {
             String name = OreDictionary.getOreName(id);
             for (Metal metal : Metal.values()) {
-                String ore = metal.getOreName();
+                String ore = metal.dict;
                 if (!name.endsWith(ore)) continue;
-                int units = unitsOf(name.substring(0, name.length() - ore.length()));
+                String prefix = name.substring(0, name.length() - ore.length());
+                if (metal == Metal.IRON && isRaw(prefix)) continue;
+                int units = unitsOf(prefix);
                 if (units > 0) return new Meltable(metal, units);
             }
         }
         return null;
+    }
+
+    /** Raw iron has to go through the bloomery */
+    private static boolean isRaw(String prefix) {
+        return prefix.equals("ore") || prefix.equals("oreSmall") || prefix.equals("dust") || prefix.equals("nugget");
     }
 
     private static int unitsOf(String prefix) {
@@ -45,8 +52,6 @@ public class Meltable {
                 return Metal.INGOT * 2;
             case "sheetDouble":
                 return Metal.INGOT * 4;
-            case "rod":
-                return Metal.INGOT / 2;
             default:
                 return 0;
         }

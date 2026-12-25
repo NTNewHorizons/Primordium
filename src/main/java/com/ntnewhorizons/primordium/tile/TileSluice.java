@@ -20,8 +20,8 @@ public class TileSluice extends TileMachine {
     @Override
     public int[][] getLayout() {
         int[][] layout = new int[10][];
-        layout[0] = new int[] { 26, 35 };
-        for (int i = 0; i < 9; i++) layout[i + 1] = new int[] { 80 + i % 3 * 18, 17 + i / 3 * 18 };
+        layout[0] = new int[] { 35, 34 };
+        for (int i = 0; i < 9; i++) layout[i + 1] = new int[] { 98 + i % 3 * 18, 16 + i / 3 * 18 };
         return layout;
     }
 

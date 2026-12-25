@@ -31,12 +31,35 @@ public class BlockCharcoal extends BlockPrim implements IIgnitable {
         if (held == null || held.getItem() instanceof ItemFirestarter) return false;
         if (ItemFirestarter.isFlint(held)) return world.isRemote || ignite(world, x, y, z);
         int meta = world.getBlockMetadata(x, y, z);
-        if (held.getItem() != Items.coal || held.getItemDamage() != 1 || meta >= 7) return false;
+        if (!isCharcoal(held) || meta >= 7) return false;
         if (!world.isRemote) {
             world.setBlockMetadataWithNotify(x, y, z, meta + 1, 3);
-            if (!player.capabilities.isCreativeMode) held.stackSize--;
+            place(world, x, y, z, held, player);
         }
         return true;
+    }
+
+    public static boolean isCharcoal(ItemStack stack) {
+        return stack != null && stack.getItem() == Items.coal && stack.getItemDamage() == 1;
+    }
+
+    /** The first layer, on the ground or on a full pile */
+    public boolean start(World world, int x, int y, int z, ItemStack held, EntityPlayer player) {
+        boolean full = world.getBlock(x, y, z) == this && world.getBlockMetadata(x, y, z) == 7;
+        if (!full && !World.doesBlockHaveSolidTopSurface(world, x, y, z) || !world.isAirBlock(x, y + 1, z)
+            || !player.canPlayerEdit(x, y + 1, z, 1, held)) return false;
+        if (!world.isRemote) {
+            world.setBlock(x, y + 1, z, this, 0, 3);
+            place(world, x, y + 1, z, held, player);
+        }
+        return true;
+    }
+
+    private void place(World world, int x, int y, int z, ItemStack held, EntityPlayer player) {
+        world.playSoundEffect(x + 0.5, y + 0.5, z + 0.5, "dig.gravel", 1F, 0.8F);
+        if (!player.capabilities.isCreativeMode && --held.stackSize <= 0)
+            player.inventory.mainInventory[player.inventory.currentItem] = null;
+        player.inventoryContainer.detectAndSendChanges();
     }
 
     /** A nearly full pile in a stone pit becomes a forge */

@@ -5,13 +5,17 @@ import net.minecraft.item.ItemStack;
 
 import com.ntnewhorizons.primordium.block.BlockTile;
 import com.ntnewhorizons.primordium.heat.ItemHeat;
+import com.ntnewhorizons.primordium.heat.Meltable;
+import com.ntnewhorizons.primordium.item.ItemMold;
 import com.ntnewhorizons.primordium.item.ItemVessel;
 
-/** Slots 0-4 fuel, 5-9 items to heat */
+/** Slots 0-4 fuel, 5-9 items to heat, 10-13 molds that catch what melts */
 public class TileForge extends TileFire {
 
+    public static final int MOLDS = 10;
+
     public TileForge() {
-        super(10, 5);
+        super(14, 5);
     }
 
     public void fillFuel(int charcoal) {
@@ -51,11 +55,35 @@ public class TileForge extends TileFire {
 
     @Override
     protected void work() {
-        BrickKiln.heat(this);
-        for (int i = fuelSlots; i < slots.length; i++) {
+        for (int i = fuelSlots; i < MOLDS; i++) {
             if (slots[i] == null) continue;
-            ItemHeat.heat(slots[i], temp, 3F);
+            float heat = ItemHeat.heat(slots[i], temp, 3F);
             if (slots[i].getItem() instanceof ItemVessel) ItemVessel.melt(slots[i]);
+            Meltable melt = Meltable.of(slots[i]);
+            if (melt != null && heat >= melt.metal.melting) cast(i, melt, heat);
         }
+    }
+
+    private void cast(int slot, Meltable melt, float heat) {
+        for (int i = MOLDS; i < slots.length; i++) {
+            if (slots[i] == null || !ItemMold.accepts(slots[i], melt.metal)) continue;
+            int units = ItemMold.units(slots[i]);
+            int needed = (units + melt.units - 1) / melt.units;
+            if (slots[slot].stackSize < needed || needed * melt.units != units) continue;
+            slots[i] = ItemMold.fill(slots[i], melt.metal, heat);
+            slots[slot].stackSize -= needed;
+            if (slots[slot].stackSize <= 0) slots[slot] = null;
+            return;
+        }
+    }
+
+    @Override
+    public boolean isItemValidForSlot(int slot, ItemStack stack) {
+        return slot >= MOLDS ? stack.getItem() instanceof ItemMold : super.isItemValidForSlot(slot, stack);
+    }
+
+    @Override
+    public int getSlotLimit(int slot) {
+        return slot >= MOLDS ? 1 : 64;
     }
 }

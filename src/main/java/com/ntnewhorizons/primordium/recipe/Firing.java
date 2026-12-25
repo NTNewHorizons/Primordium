@@ -37,15 +37,10 @@ public class Firing {
         for (int i = 0; i <= com.ntnewhorizons.primordium.item.ToolType.values().length; i++)
             FIRED.put("mold_" + com.ntnewhorizons.primordium.item.ItemMold.name(i), new ItemStack(PItems.mold, 1, i));
         FIRED.put("jug", new ItemStack(PItems.jug));
-        FIRED.put("large_vessel", new ItemStack(PBlocks.largeVessel));
         FIRED.put("bowl", new ItemStack(Items.bowl));
-        FIRED.put("flower_pot", new ItemStack(Items.flower_pot));
         FIRED.put("brick", new ItemStack(Items.brick));
-        FIRED.put("spindle_head", new ItemStack(PItems.material.get("spindle_head")));
-        FIRED.put("roof_tile", new ItemStack(PItems.material.get("roof_tile")));
-        FIRED.put("blowpipe", new ItemStack(PItems.blowpipe));
-        FIRED.put("pot", new ItemStack(PBlocks.pot));
+        FIRED.put("pot", new ItemStack(PItems.pot));
         FIRED.put("crucible", new ItemStack(PBlocks.crucible));
-        FIRED.put("fire_brick", new ItemStack(PItems.material.get("fire_brick")));
+        if (!Recipes.hasNtm()) FIRED.put("fire_brick", new ItemStack(PItems.material.get("fire_brick")));
     }
 }

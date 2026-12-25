@@ -6,6 +6,8 @@ import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 
+import com.ntnewhorizons.primordium.tile.TileInv;
+
 public abstract class ContainerPrim extends Container {
 
     protected final EntityPlayer player;
@@ -106,6 +108,12 @@ public abstract class ContainerPrim extends Container {
         @Override
         public boolean isItemValid(ItemStack stack) {
             return inventory.isItemValidForSlot(getSlotIndex(), stack);
+        }
+
+        @Override
+        public int getSlotStackLimit() {
+            return inventory instanceof TileInv ? ((TileInv) inventory).getSlotLimit(getSlotIndex())
+                : super.getSlotStackLimit();
         }
     }
 }

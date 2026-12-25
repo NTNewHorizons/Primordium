@@ -25,9 +25,8 @@ import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.EntityInteractEvent;
 
 import com.ntnewhorizons.primordium.Config;
-import com.ntnewhorizons.primordium.item.IPrimTool;
+import com.ntnewhorizons.primordium.compat.Harvest;
 import com.ntnewhorizons.primordium.item.PItems;
-import com.ntnewhorizons.primordium.item.ToolType;
 
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -105,7 +104,7 @@ public class Animals {
             player.addChatMessage(describe(animal));
             return;
         }
-        if (animal.isBreedingItem(held)) {
+        if (animal.isBreedingItem(held) || Harvest.isFeed(animal, held)) {
             event.setCanceled(true);
             if (!remote) feed(animal, player, held);
             return;
@@ -188,7 +187,7 @@ public class Animals {
             Math.max(0, due - today(animal)));
     }
 
-    /** Leather has to be made, animals only leave a raw hide. A knife gets more out of them. */
+    /** Leather has to be made, animals only leave a raw hide */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onDrops(LivingDropsEvent event) {
         if (!Config.hides || !(event.entityLiving instanceof EntityAnimal) || event.entity.worldObj.isRemote) return;
@@ -199,20 +198,7 @@ public class Animals {
         String size = event.entity instanceof EntityCow || event.entity instanceof EntityHorse ? "large"
             : event.entity instanceof EntitySheep || event.entity instanceof EntityPig ? "medium"
                 : event.entity instanceof EntityWolf ? "small" : null;
-        boolean knife = event.source.getEntity() instanceof EntityPlayer
-            && isKnife(((EntityPlayer) event.source.getEntity()).getHeldItem());
         if (size != null) drop(event, new ItemStack(PItems.material.get("raw_hide_" + size)));
-        if (size != null && !size.equals("small"))
-            drop(event, new ItemStack(PItems.material.get("sinew"), knife ? 2 : 1));
-        if (event.entity instanceof EntityCow && event.entity.worldObj.rand.nextInt(3) == 0)
-            drop(event, new ItemStack(PItems.material.get("horn")));
-        if (event.entity instanceof EntityPig || knife)
-            drop(event, new ItemStack(PItems.material.get("blubber"), knife ? 2 : 1));
-    }
-
-    private static boolean isKnife(ItemStack stack) {
-        return stack != null && stack.getItem() instanceof IPrimTool
-            && ((IPrimTool) stack.getItem()).getType() == ToolType.KNIFE;
     }
 
     private static void drop(LivingDropsEvent event, ItemStack stack) {

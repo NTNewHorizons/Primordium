@@ -9,7 +9,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
-import com.ntnewhorizons.primordium.block.PBlocks;
 import com.ntnewhorizons.primordium.heat.Meltable;
 import com.ntnewhorizons.primordium.heat.Metal;
 import com.ntnewhorizons.primordium.item.ItemPart;
@@ -160,12 +159,6 @@ public class AnvilRecipe {
         for (Metal metal : Metal.values()) {
             if (!ItemPart.exists(metal)) continue;
             add("sheet", metal, "double_ingot", 1, part(ItemPart.Kind.SHEET, metal, 1), HIT, HIT);
-            add("rod", metal, "ingot", 1, part(ItemPart.Kind.ROD, metal, 2), DRAW, DRAW);
-            if (!PBlocks.lamps.containsKey(metal)) continue;
-            add("lamp", metal, "ingot", 1, new ItemStack(PItems.lampFrame, 1, metal.ordinal()), BEND, BEND);
-            add("trapdoor", metal, "sheet", 1, new ItemStack(PBlocks.metalTrapdoors.get(metal)), DRAW, BEND);
-            add("bars", metal, "sheet", 1, new ItemStack(PBlocks.metalBars.get(metal), 8), PUNCH, UPSET);
-            add("chain", metal, "rod", 1, new ItemStack(PBlocks.metalChains.get(metal), 4), BEND, DRAW);
         }
         String[] pieces = ItemPrimArmor.PIECES;
         String[] from = { "double_sheet", "double_sheet", "double_sheet", "sheet" };
@@ -181,19 +174,12 @@ public class AnvilRecipe {
                 i == 0 ? HIT : BEND,
                 i == 2 ? DRAW : HIT);
             add("shield", material.metal, "double_sheet", 1, new ItemStack(PItems.shields.get(material)), UPSET, BEND);
-            add("fish_hook", material.metal, "rod", 1, new ItemStack(PItems.material.get("fish_hook")), BEND, DRAW);
         }
         add("tuyere", Metal.COPPER, "sheet", 1, new ItemStack(PItems.tuyere, 1, 160), BEND, BEND);
         add("tuyere", Metal.BRONZE, "sheet", 1, new ItemStack(PItems.tuyere), BEND, BEND);
         add("tuyere", Metal.IRON, "sheet", 1, new ItemStack(PItems.tuyere), BEND, BEND);
         add("grill", Metal.IRON, "sheet", 1, new ItemStack(PItems.grill), DRAW, PUNCH);
-        add("horse_armor", Metal.IRON, "double_sheet", 3, new ItemStack(Items.iron_horse_armor), BEND, HIT);
-        add("horse_armor", Metal.GOLD, "double_sheet", 3, new ItemStack(Items.golden_horse_armor), BEND, HIT);
         add("bucket", Metal.IRON, "sheet", 1, new ItemStack(Items.bucket), BEND, BEND);
-        add("bucket", Metal.RED_STEEL, "sheet", 1, new ItemStack(PItems.redBucket), BEND, BEND);
-        add("bucket", Metal.BLUE_STEEL, "sheet", 1, new ItemStack(PItems.blueBucket), BEND, BEND);
-        for (Metal metal : new Metal[] { Metal.GOLD, Metal.BRASS, Metal.BRONZE })
-            add("bell", metal, "ingot", 3, new ItemStack(PBlocks.bell), SHRINK, HIT);
     }
 
     private static ItemStack part(ItemPart.Kind kind, Metal metal, int count) {
@@ -241,14 +227,10 @@ public class AnvilRecipe {
                 return new int[] { HIT, HIT };
             case MACE:
                 return new int[] { SHRINK, HIT };
-            case CHISEL:
-                return new int[] { DRAW, HIT };
             case SCYTHE:
                 return new int[] { HIT, BEND };
             case PROPICK:
                 return new int[] { DRAW, PUNCH };
-            case TROWEL:
-                return new int[] { BEND, UPSET };
             default:
                 return new int[] { HIT, UPSET };
         }

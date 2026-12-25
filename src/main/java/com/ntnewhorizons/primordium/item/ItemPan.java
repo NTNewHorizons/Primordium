@@ -86,9 +86,8 @@ public class ItemPan extends ItemPrim {
         if (roll < 18) return PItems.smallOre.stack("copper", 1);
         if (roll < 26) return PItems.smallOre.stack("tin", 1);
         if (roll < 28) return PItems.smallOre.stack("gold", 1);
-        if (roll < 31) return PItems.smallOre.stack("silver", 1);
-        if (roll < 34) return PItems.smallOre.stack("zinc", 1);
-        if (roll < 36) return PItems.smallOre.stack("lead", 1);
+        if (roll < 31) return PItems.smallOre.stack("zinc", 1);
+        if (roll < 33) return PItems.smallOre.stack("lead", 1);
         if (roll < 50) return new ItemStack(PItems.rock);
         return null;
     }

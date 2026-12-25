@@ -39,6 +39,15 @@ public abstract class TileFire extends TileInv implements IHeatSource, IStatus {
         return worldObj.getBlockMetadata(xCoord, yCoord, zCoord) == 1;
     }
 
+    protected void setLit(boolean lit) {
+        worldObj.setBlockMetadataWithNotify(xCoord, yCoord, zCoord, lit ? 1 : 0, 3);
+    }
+
+    /** How fast fuel burns away */
+    protected int getBurnSpeed() {
+        return air > 0 ? 2 : 1;
+    }
+
     protected boolean canBurn() {
         return true;
     }
@@ -46,7 +55,7 @@ public abstract class TileFire extends TileInv implements IHeatSource, IStatus {
     public boolean light() {
         if (isLit()) return true;
         if (burnLeft <= 0 && !hasFuel() && !hasHeatBelow() || !canBurn()) return false;
-        worldObj.setBlockMetadataWithNotify(xCoord, yCoord, zCoord, 1, 3);
+        setLit(true);
         temp = Math.max(temp, 100);
         return true;
     }
@@ -66,10 +75,10 @@ public abstract class TileFire extends TileInv implements IHeatSource, IStatus {
         boolean lit = isLit();
         if (lit) {
             if (burnLeft <= 0 && !burnNext() && !useHeatBelow() || !canBurn()) {
-                worldObj.setBlockMetadataWithNotify(xCoord, yCoord, zCoord, 0, 3);
+                setLit(false);
                 lit = false;
             } else if (burnLeft > 0) {
-                burnLeft -= air > 0 ? 2 : 1;
+                burnLeft -= getBurnSpeed();
             }
         }
         float goal = lit ? fuelTemp + (air > 0 ? 400 : 0) : 0;

@@ -32,19 +32,9 @@ public class CommonProxy {
             64,
             10,
             true);
-        cpw.mods.fml.common.registry.EntityRegistry.registerModEntity(
-            com.ntnewhorizons.primordium.entity.EntityCoracle.class,
-            "coracle",
-            1,
-            Primordium.instance,
-            80,
-            3,
-            true);
     }
 
     public void init(FMLInitializationEvent event) {
-        PItems.registerOres();
-        com.ntnewhorizons.primordium.recipe.Firing.register();
         Recipes.register();
         com.ntnewhorizons.primordium.net.Net.register();
         com.ntnewhorizons.primordium.player.PrimEvents events = new com.ntnewhorizons.primordium.player.PrimEvents();
@@ -53,11 +43,6 @@ public class CommonProxy {
             .bus()
             .register(events);
         MinecraftForge.EVENT_BUS.register(new com.ntnewhorizons.primordium.animal.Animals());
-        com.ntnewhorizons.primordium.food.Fishing fishing = new com.ntnewhorizons.primordium.food.Fishing();
-        MinecraftForge.EVENT_BUS.register(fishing);
-        FMLCommonHandler.instance()
-            .bus()
-            .register(fishing);
         com.ntnewhorizons.primordium.player.Progress.register();
         cpw.mods.fml.common.event.FMLInterModComms
             .sendMessage("Waila", "register", "com.ntnewhorizons.primordium.compat.WailaPlugin.register");
@@ -73,18 +58,22 @@ public class CommonProxy {
     }
 
     private static void sendHandlerInfo() {
-        String[][] pages = { { "KnappingPage", "primordium:rock" }, { "KilnPage", "primordium:unfired" },
-            { "AnvilPage", "primordium:anvil_bronze" }, { "AlloyPage", "primordium:crucible" },
-            { "BarrelPage", "primordium:barrel" }, { "GrindingPage", "primordium:quern" },
-            { "WeavingPage", "primordium:loom" }, { "CastingPage", "primordium:mold" } };
+        String[][] pages = { { "InWorldPage", "primordium:straw", "65" }, { "KnappingPage", "primordium:rock", "86" },
+            { "CampfirePage", "primordium:campfire", "65" }, { "PotPage", "primordium:pot", "65" },
+            { "KilnPage", "primordium:unfired", "65" }, { "MeltingPage", "primordium:vessel", "65" },
+            { "AlloyPage", "primordium:crucible", "65" }, { "CastingPage", "primordium:mold", "65" },
+            { "AnvilPage", "primordium:anvil_bronze", "65" }, { "WeldingPage", "primordium:anvil_bronze", "65" },
+            { "BloomeryPage", "primordium:bloomery", "65" }, { "BlastFurnacePage", "primordium:blast_furnace", "65" },
+            { "BarrelPage", "primordium:barrel", "65" }, { "GrindingPage", "primordium:quern", "65" },
+            { "WashingPage", "primordium:pan", "65" } };
         for (String[] page : pages) {
             net.minecraft.nbt.NBTTagCompound nbt = new net.minecraft.nbt.NBTTagCompound();
-            nbt.setString("handler", "com.ntnewhorizons.primordium.nei.PrimHandler$" + page[0]);
+            nbt.setString("handler", "com.ntnewhorizons.primordium.nei.Pages$" + page[0]);
             nbt.setString("modName", "Primordium");
             nbt.setString("modId", Primordium.MODID);
             nbt.setBoolean("modRequired", true);
             nbt.setString("itemName", page[1]);
-            nbt.setInteger("handlerHeight", 65);
+            nbt.setInteger("handlerHeight", Integer.parseInt(page[2]));
             nbt.setInteger("handlerWidth", 166);
             nbt.setInteger("maxRecipesPerPage", 2);
             nbt.setInteger("yShift", 0);

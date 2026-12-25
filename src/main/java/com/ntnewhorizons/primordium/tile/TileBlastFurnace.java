@@ -6,6 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -26,12 +27,17 @@ public class TileBlastFurnace extends TileMachine implements BlockMachine.ILit {
     private boolean lit;
 
     public TileBlastFurnace() {
-        super(4, 4);
+        super(4, 6);
     }
 
     @Override
     public int[][] getLayout() {
-        return new int[][] { { 26, 22 }, { 26, 42 }, { 48, 22 }, { 48, 42 } };
+        return new int[][] { { 36, 24 }, { 36, 46 }, { 36, 68 }, { 152, 17 } };
+    }
+
+    @Override
+    public int getGuiHeight() {
+        return 104;
     }
 
     /** Levels of the chimney above it, up to 5 */
@@ -136,6 +142,9 @@ public class TileBlastFurnace extends TileMachine implements BlockMachine.ILit {
         fields[1] = getLevels();
         fields[2] = progress * 100 / WORK;
         fields[3] = air;
+        TileEntity below = worldObj.getTileEntity(xCoord, yCoord - 1, zCoord);
+        fields[4] = below instanceof TileCrucible ? ((TileCrucible) below).total() : -1;
+        fields[5] = lit ? 1 : 0;
     }
 
     @Override
@@ -143,6 +152,7 @@ public class TileBlastFurnace extends TileMachine implements BlockMachine.ILit {
         lines.add(fields[0] + " C");
         lines.add(StatCollector.translateToLocalFormatted("gui.primordium.chimney", fields[1]));
         lines.add(fields[2] + "%");
+        if (fields[4] < 0) lines.add(StatCollector.translateToLocal("gui.primordium.no_crucible"));
         if (fields[3] == 0) lines.add(StatCollector.translateToLocal("gui.primordium.no_air"));
     }
 

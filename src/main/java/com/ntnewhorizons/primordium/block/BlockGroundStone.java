@@ -61,10 +61,10 @@ public class BlockGroundStone extends BlockPrim {
 
     @SideOnly(Side.CLIENT)
     GroundModel getShape(int roll) {
-        if (name.equals("rock")) return GroundModel.get("rock_" + (roll % 3 + 1));
-        if (name.equals("stick")) return GroundModel.get("stick" + (roll % 4 + 1));
-        if (name.equals("copper") || name.equals("gold")) return GroundModel.get("native_" + name);
-        return GroundModel.get(ORE_SHAPES[(item.getItemDamage() + roll % 2) % ORE_SHAPES.length]);
+        if (name.equals("rock")) return GroundModel.get("ground/rock_" + (roll % 3 + 1));
+        if (name.equals("stick")) return GroundModel.get("ground/stick" + (roll % 4 + 1));
+        if (name.equals("copper") || name.equals("gold")) return GroundModel.get("ground/native_" + name);
+        return GroundModel.get("ground/" + ORE_SHAPES[(item.getItemDamage() + roll % 2) % ORE_SHAPES.length]);
     }
 
     @Override

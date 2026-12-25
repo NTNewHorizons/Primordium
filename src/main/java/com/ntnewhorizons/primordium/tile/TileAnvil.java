@@ -20,11 +20,11 @@ public class TileAnvil extends TileInv {
 
     public static final int INPUT = 0;
     public static final int HAMMER = 1;
-    public static final int OUTPUT = 2;
-    public static final int WELD = 3;
-    public static final int FLUX = 4;
+    public static final int WELD = 2;
+    public static final int FLUX = 3;
 
-    public int plan;
+    /** Index of what is being made, -1 until the player picks it */
+    public int plan = -1;
     public int work;
     public int moves;
     public int last = -1;
@@ -32,20 +32,25 @@ public class TileAnvil extends TileInv {
     private ItemStack working;
 
     public TileAnvil() {
-        super(5);
+        super(4);
     }
 
     public int getTier() {
         return getBlockType() instanceof IAnvil ? ((IAnvil) getBlockType()).getTier() : 0;
     }
 
-    public AnvilRecipe getRecipe() {
-        List<AnvilRecipe> list = AnvilRecipe.forInput(slots[INPUT]);
-        return list.isEmpty() ? null : list.get(Math.floorMod(plan, list.size()));
+    public List<AnvilRecipe> getPlans() {
+        return AnvilRecipe.forInput(slots[INPUT]);
     }
 
-    public void changePlan(int by) {
-        plan += by;
+    public AnvilRecipe getRecipe() {
+        List<AnvilRecipe> list = getPlans();
+        if (list.size() == 1) return list.get(0);
+        return plan >= 0 && plan < list.size() ? list.get(plan) : null;
+    }
+
+    public void setPlan(int index) {
+        plan = index;
         reset();
     }
 
@@ -61,14 +66,14 @@ public class TileAnvil extends TileInv {
     public void setInventorySlotContents(int slot, ItemStack stack) {
         super.setInventorySlotContents(slot, stack);
         if (slot != INPUT || worldObj == null || worldObj.isRemote) return;
-        if (stack == null || working == null || !stack.isItemEqual(working)) reset();
+        if (stack == null || working == null || !stack.isItemEqual(working)) setPlan(-1);
         working = stack == null ? null : stack.copy();
     }
 
     @Override
     public ItemStack decrStackSize(int slot, int amount) {
         ItemStack out = super.decrStackSize(slot, amount);
-        if (slot == INPUT && slots[INPUT] == null) reset();
+        if (slot == INPUT && slots[INPUT] == null) setPlan(-1);
         return out;
     }
 
@@ -105,7 +110,7 @@ public class TileAnvil extends TileInv {
         int target = recipe.target(worldObj);
         if (work == target && AnvilRecipe.fits(recipe.last, last)
             && second >= 0
-            && AnvilRecipe.fits(recipe.second, second)) finish(recipe, target);
+            && AnvilRecipe.fits(recipe.second, second)) finish(recipe, target, player);
     }
 
     /** Joins the piece on the anvil with the one next to it */
@@ -113,46 +118,32 @@ public class TileAnvil extends TileInv {
         ItemStack a = slots[INPUT];
         ItemStack b = slots[WELD];
         ItemStack out = AnvilRecipe.weld(a, b);
-        if (out == null || !Recipes.isFlux(slots[FLUX]) || !isHammer(slots[HAMMER]) || slots[OUTPUT] != null) return;
+        if (out == null || !Recipes.isFlux(slots[FLUX]) || !isHammer(slots[HAMMER])) return;
         Metal metal = AnvilRecipe.weldMetal(a);
         float hot = metal.melting * 0.75F;
         if (metal.anvilTier() - 1 > getTier() || ItemHeat.get(a) < hot || ItemHeat.get(b) < hot) return;
         ItemHeat.set(out, ItemHeat.get(a));
-        slots[OUTPUT] = out;
         for (int slot : new int[] { INPUT, WELD, FLUX }) if (--slots[slot].stackSize <= 0) slots[slot] = null;
+        TileMachine.give(player, slots[INPUT]);
+        slots[INPUT] = out;
         slots[HAMMER].damageItem(1, player);
         if (slots[HAMMER].stackSize <= 0) slots[HAMMER] = null;
         worldObj.playSoundEffect(xCoord + 0.5, yCoord + 0.8, zCoord + 0.5, "random.anvil_use", 0.4F, 1.1F);
         reset();
     }
 
-    /** A trip hammer forges by itself, but only modestly */
-    public void finishByMachine() {
-        AnvilRecipe recipe = getRecipe();
-        if (recipe == null || recipe.tier > getTier()) return;
-        int target = recipe.target(worldObj);
-        moves = recipe.minimumMoves(target) * 9;
-        finish(recipe, target);
-    }
-
-    private void finish(AnvilRecipe recipe, int target) {
+    /** The piece lies on the anvil when it is done, what is left of the metal goes back to the player */
+    private void finish(AnvilRecipe recipe, int target, EntityPlayer player) {
         ItemStack out = recipe.output.copy();
         if (out.getMaxStackSize() == 1 || out.getItem() instanceof ItemToolHead)
             Quality.set(out, AnvilRecipe.quality(moves, recipe.minimumMoves(target)));
         ItemHeat.set(out, ItemHeat.get(slots[INPUT]));
-
-        if (slots[OUTPUT] != null) {
-            boolean same = slots[OUTPUT].getItem() == out.getItem()
-                && slots[OUTPUT].getItemDamage() == out.getItemDamage()
-                && Quality.get(slots[OUTPUT]) == Quality.get(out);
-            if (!same || slots[OUTPUT].stackSize + out.stackSize > out.getMaxStackSize()) return;
-            slots[OUTPUT].stackSize += out.stackSize;
-        } else {
-            slots[OUTPUT] = out;
-        }
-        slots[INPUT].stackSize -= recipe.count;
-        if (slots[INPUT].stackSize <= 0) slots[INPUT] = null;
-        reset();
+        ItemStack left = slots[INPUT];
+        left.stackSize -= recipe.count;
+        slots[INPUT] = null;
+        if (left.stackSize > 0) TileMachine.give(player, left);
+        setInventorySlotContents(INPUT, out);
+        setPlan(-1);
     }
 
     @Override
@@ -162,7 +153,13 @@ public class TileAnvil extends TileInv {
 
     @Override
     public boolean isItemValidForSlot(int slot, ItemStack stack) {
-        return slot == HAMMER ? isHammer(stack) : slot == FLUX ? Recipes.isFlux(stack) : slot != OUTPUT;
+        return slot == HAMMER ? isHammer(stack) : slot != FLUX || Recipes.isFlux(stack);
+    }
+
+    /** Two ingots are the most a single piece takes */
+    @Override
+    public int getSlotLimit(int slot) {
+        return slot == FLUX ? 64 : slot == INPUT ? 2 : 1;
     }
 
     @Override

@@ -3,7 +3,6 @@ package com.ntnewhorizons.primordium.compat;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -13,13 +12,9 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.IChatComponent;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
 import com.ntnewhorizons.primordium.animal.Animals;
-import com.ntnewhorizons.primordium.building.TileCarved;
-import com.ntnewhorizons.primordium.farm.BlockCrop;
-import com.ntnewhorizons.primordium.farm.BlockFruit;
 import com.ntnewhorizons.primordium.heat.ItemHeat;
 import com.ntnewhorizons.primordium.tile.IStatus;
 import com.ntnewhorizons.primordium.tile.TileFire;
@@ -45,9 +40,6 @@ public class WailaPlugin {
             registrar.registerNBTProvider(blocks, type);
             registrar.registerBodyProvider(blocks, type);
         }
-        registrar.registerBodyProvider(blocks, BlockCrop.class);
-        registrar.registerBodyProvider(blocks, BlockFruit.class);
-        registrar.registerStackProvider(blocks, TileCarved.class);
         Farm farm = new Farm();
         registrar.registerNBTProvider(farm, EntityAnimal.class);
         registrar.registerBodyProvider(farm, EntityAnimal.class);
@@ -77,9 +69,7 @@ public class WailaPlugin {
 
         @Override
         public ItemStack getWailaStack(IWailaDataAccessor accessor, IWailaConfigHandler config) {
-            TileEntity tile = accessor.getTileEntity();
-            return tile instanceof TileCarved ? new ItemStack(((TileCarved) tile).block, 1, ((TileCarved) tile).meta)
-                : null;
+            return null;
         }
 
         @Override
@@ -91,16 +81,6 @@ public class WailaPlugin {
         @Override
         public List<String> getWailaBody(ItemStack stack, List<String> tip, IWailaDataAccessor accessor,
             IWailaConfigHandler config) {
-            Block block = accessor.getBlock();
-            int meta = accessor.getMetadata();
-            if (block instanceof BlockCrop) {
-                add(tip, StatCollector.translateToLocalFormatted("gui.primordium.growth", meta * 100 / BlockCrop.RIPE));
-                return tip;
-            }
-            if (block instanceof BlockFruit) {
-                add(tip, StatCollector.translateToLocal("status.primordium.fruit." + meta % 4));
-                return tip;
-            }
             NBTTagCompound tag = accessor.getNBTData();
             if (tag == null) return tip;
             if (tag.hasKey(TEMP)) add(tip, ItemHeat.describe(tag.getInteger(TEMP)));

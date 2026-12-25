@@ -15,20 +15,23 @@ public class Knapping {
 
     public enum Material {
 
-        ROCK("rock", 2, 1),
-        CLAY("clay", 5, 5),
-        FIRE_CLAY("fire_clay", 5, 5),
-        LEATHER("leather", 1, 1),
-        STRAW("straw", 8, 8);
+        ROCK("rock", 2, 1, false),
+        CLAY("clay", 5, 5, true),
+        FIRE_CLAY("fire_clay", 5, 5, true),
+        LEATHER("leather", 1, 1, false),
+        STRAW("straw", 8, 8, false);
 
         public final String texture;
         public final int needed;
         public final int used;
+        /** Has a picture for the pieces that are gone */
+        public final boolean hasFloor;
 
-        Material(String texture, int needed, int used) {
+        Material(String texture, int needed, int used, boolean hasFloor) {
             this.texture = texture;
             this.needed = needed;
             this.used = used;
+            this.hasFloor = hasFloor;
         }
     }
 
@@ -99,37 +102,19 @@ public class Knapping {
         add(Material.CLAY, PItems.unfired.stack("pan", 1), "X   X", "XX XX", " XXX ", "     ", "     ");
         add(Material.CLAY, PItems.unfired.stack("mold_ingot", 2), "XXXX ", "X  X ", "X  X ", "X  X ", "XXXX ");
         add(Material.CLAY, PItems.unfired.stack("jug", 1), " X   ", "XXXX ", "XXX X", "XXXX ", "XXX  ");
-        add(Material.CLAY, PItems.unfired.stack("large_vessel", 1), "X   X", "X   X", "X   X", "X   X", "XXXXX");
         add(Material.CLAY, PItems.unfired.stack("bowl", 2), "X   X", " XXX ", "     ", "     ", "     ");
-        add(Material.CLAY, PItems.unfired.stack("flower_pot", 2), "X   X", "X   X", " XXX ", "     ", "     ");
         add(Material.CLAY, PItems.unfired.stack("brick", 3), "XXXXX", "XXXXX", "     ", "XXXXX", "XXXXX");
-        add(Material.CLAY, PItems.unfired.stack("spindle_head", 1), "  X  ", " XXX ", "XX XX", " XXX ", "  X  ");
-        add(Material.CLAY, PItems.unfired.stack("roof_tile", 4), "XX XX", "XX XX", "     ", "XX XX", "XX XX");
-        add(Material.CLAY, PItems.unfired.stack("blowpipe", 1), "    X", "   X ", "  X  ", " X   ", "X    ");
         add(Material.CLAY, PItems.unfired.stack("pot", 1), "X   X", "X   X", "XX XX", " XXX ", "     ");
         add(Material.FIRE_CLAY, PItems.unfired.stack("crucible", 1), "X   X", "X   X", "X   X", "XX XX", " XXX ");
-        add(Material.FIRE_CLAY, PItems.unfired.stack("fire_brick", 3), "XXXXX", "XXXXX", "     ", "XXXXX", "XXXXX");
+        if (!Recipes.hasNtm())
+            add(Material.FIRE_CLAY, PItems.unfired.stack("fire_brick", 3), "XXXXX", "XXXXX", "     ", "XXXXX", "XXXXX");
         String[][] clothes = { { "XXXXX", "X   X", "X   X", "     ", "     " },
             { "X   X", "XXXXX", "XXXXX", "XXXXX", "XXXXX" }, { "XXXXX", "XX XX", "XX XX", "X   X", "X   X" },
             { "XX   ", "XX   ", "XXXX ", "XXXXX", "     " } };
         net.minecraft.item.Item[] leather = { Items.leather_helmet, Items.leather_chestplate, Items.leather_leggings,
             Items.leather_boots };
-        for (int i = 0; i < 4; i++) {
-            add(Material.LEATHER, new ItemStack(leather[i]), clothes[i]);
-            add(Material.STRAW, new ItemStack(PItems.clothes.get("straw")[i]), clothes[i]);
-        }
+        for (int i = 0; i < 4; i++) add(Material.LEATHER, new ItemStack(leather[i]), clothes[i]);
         add(Material.LEATHER, new ItemStack(PItems.waterskin), " XXX ", "  X  ", " XXX ", "XXXXX", " XXX ");
-        add(Material.LEATHER, new ItemStack(PItems.quiver), " XXXX", "XXX X", "XXX X", "XXX X", " XXXX");
-        add(Material.LEATHER, new ItemStack(PItems.leatherBag), " X X ", "XXXXX", "XXXXX", "XXXXX", " XXX ");
-        add(
-            Material.LEATHER,
-            new ItemStack(PItems.material.get("leather_strap"), 3),
-            "X X X",
-            "X X X",
-            "X X X",
-            "X X X",
-            "X X X");
-        add(Material.STRAW, new ItemStack(PItems.basket), "X   X", "XXXXX", "XX XX", "XXXXX", " XXX ");
         add(
             Material.STRAW,
             new ItemStack(PItems.material.get("cordage"), 4),
@@ -138,14 +123,6 @@ public class Knapping {
             "  X  ",
             "   X ",
             "    X");
-        add(
-            Material.STRAW,
-            new ItemStack(PItems.material.get("wicker"), 2),
-            "X X X",
-            " X X ",
-            "X X X",
-            " X X ",
-            "X X X");
         for (int i = 1; i <= ToolType.values().length; i++) {
             add(
                 Material.CLAY,

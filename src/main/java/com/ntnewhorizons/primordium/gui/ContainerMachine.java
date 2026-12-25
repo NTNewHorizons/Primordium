@@ -42,7 +42,7 @@ public class ContainerMachine extends ContainerPrim {
 
     @Override
     public boolean enchantItem(EntityPlayer user, int button) {
-        if (button < 0 || button >= tile.getButtons().length) return false;
+        if (button < 0 || button >= tile.getButtons()) return false;
         tile.press(button, user);
         detectAndSendChanges();
         return true;

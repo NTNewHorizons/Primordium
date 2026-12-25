@@ -10,35 +10,27 @@ public class GuiVessel extends GuiPrim {
     private final ContainerVessel container;
 
     public GuiVessel(ContainerVessel container) {
-        super(container);
+        super(container, "vessel");
         this.container = container;
     }
 
     @Override
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-        title(tr("item.primordium.vessel.name"));
+        labels(tr("item.primordium.vessel.name"));
         Map<Metal, Integer> parts = ItemVessel.getContents(container.preview());
         if (parts == null || parts.isEmpty()) return;
         Metal metal = Metal.mix(parts);
         int units = 0;
         for (int part : parts.values()) units += part;
-        String text = metal == null ? tr("gui.primordium.wrong_mix") : metal.getName() + ": " + units;
-        fontRendererObj
-            .drawString(text, (xSize - fontRendererObj.getStringWidth(text)) / 2, 62, metal == null ? 0xAA0000 : TEXT);
-        int y = 22;
+        String text = metal == null ? tr("gui.primordium.wrong_mix")
+            : tr("gui.primordium.units", metal.getName(), units);
+        centered(text, 88, 62, metal == null ? WRONG : TEXT);
+        int y = 24;
         for (Map.Entry<Metal, Integer> part : parts.entrySet()) {
-            fontRendererObj.drawString(
-                part.getKey()
-                    .getName() + " "
-                    + part.getValue() * 100 / units
-                    + "%",
-                112,
-                y,
-                TEXT);
+            String name = part.getKey()
+                .getName();
+            fontRendererObj.drawString(name + " " + part.getValue() * 100 / units + "%", 112, y, TEXT);
             y += 10;
         }
     }
-
-    @Override
-    protected void drawMachine(int x, int y, int mouseX, int mouseY) {}
 }

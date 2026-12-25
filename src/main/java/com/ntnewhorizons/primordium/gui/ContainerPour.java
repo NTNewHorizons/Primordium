@@ -13,24 +13,22 @@ import com.ntnewhorizons.primordium.item.ItemVessel;
 public class ContainerPour extends ContainerPrim {
 
     private final int held;
-    private final InventoryBasic inv = new InventoryBasic("pour", false, 2);
+    private final InventoryBasic inv = new InventoryBasic("pour", false, 1);
 
     public ContainerPour(EntityPlayer player) {
         super(player);
         held = player.inventory.currentItem;
-        addSlotToContainer(new Slot(inv, 0, 44, 34) {
+        addSlotToContainer(new Slot(inv, 0, 80, 34) {
 
             @Override
             public boolean isItemValid(ItemStack stack) {
                 Metal metal = vessel() == null ? null : ItemVessel.getMetal(vessel());
                 return metal != null && stack.getItem() instanceof ItemMold && ItemMold.accepts(stack, metal);
             }
-        });
-        addSlotToContainer(new Slot(inv, 1, 116, 34) {
 
             @Override
-            public boolean isItemValid(ItemStack stack) {
-                return false;
+            public int getSlotStackLimit() {
+                return 1;
             }
         });
         addPlayerSlots(84, true);
@@ -50,13 +48,11 @@ public class ContainerPour extends ContainerPrim {
     private void pour() {
         ItemStack vessel = vessel();
         ItemStack mold = inv.getStackInSlot(0);
-        if (vessel == null || mold == null || inv.getStackInSlot(1) != null || !ItemVessel.isLiquid(vessel)) return;
+        if (vessel == null || mold == null || !ItemVessel.isLiquid(vessel)) return;
         Metal metal = ItemVessel.getMetal(vessel);
         int units = ItemMold.units(mold);
-        if (ItemVessel.getUnits(vessel) < units) return;
-        float temp = ItemHeat.get(vessel);
-        inv.setInventorySlotContents(1, ItemMold.fill(mold, metal, temp));
-        inv.decrStackSize(0, 1);
+        if (!ItemMold.accepts(mold, metal) || ItemVessel.getUnits(vessel) < units) return;
+        inv.setInventorySlotContents(0, ItemMold.fill(mold, metal, ItemHeat.get(vessel)));
         ItemVessel.setMetal(vessel, metal, ItemVessel.getUnits(vessel) - units);
         player.worldObj.playSoundAtEntity(player, "random.fizz", 0.2F, 0.8F);
     }
@@ -70,11 +66,9 @@ public class ContainerPour extends ContainerPrim {
     public void onContainerClosed(EntityPlayer user) {
         super.onContainerClosed(user);
         if (user.worldObj.isRemote) return;
-        for (int i = 0; i < 2; i++) {
-            ItemStack left = inv.getStackInSlotOnClosing(i);
-            if (left != null && !user.inventory.addItemStackToInventory(left))
-                user.dropPlayerItemWithRandomChoice(left, false);
-        }
+        ItemStack left = inv.getStackInSlotOnClosing(0);
+        if (left != null && !user.inventory.addItemStackToInventory(left))
+            user.dropPlayerItemWithRandomChoice(left, false);
     }
 
     @Override

@@ -65,6 +65,10 @@ public abstract class TileInv extends TileEntity implements IInventory {
         return false;
     }
 
+    public int getSlotLimit(int slot) {
+        return getInventoryStackLimit();
+    }
+
     @Override
     public int getInventoryStackLimit() {
         return 64;

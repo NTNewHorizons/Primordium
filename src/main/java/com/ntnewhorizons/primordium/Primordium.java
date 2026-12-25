@@ -20,7 +20,7 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
     version = Tags.VERSION,
     name = "Primordium",
     acceptedMinecraftVersions = "[1.7.10]",
-    dependencies = "after:hbm;after:TConstruct;after:Mantle",
+    dependencies = "after:hbm;after:TConstruct;after:Mantle;after:ProjRed|Core;after:ProjRed|Exploration;after:harvestcraft",
     guiFactory = "com.ntnewhorizons.primordium.PrimordiumGuiFactory")
 public class Primordium {
 

@@ -15,19 +15,15 @@ public class Config {
 
     public static boolean removeVanillaTools = true;
     public static boolean furnaceNeedsIron = true;
+    public static boolean partBuilderNeedsCopper = true;
     public static boolean logsNeedAxe = true;
     public static boolean planksNeedSaw = true;
     public static boolean fellTrees = true;
 
     public static boolean thirst = true;
     public static int waterMinutes = 30;
-    public static boolean foodRots = true;
-    public static int foodDays = 12;
-    public static boolean pests = true;
-    public static boolean chestRules = true;
     public static boolean landslides = true;
     public static float caveInChance = 0.04F;
-    public static int daysPerMonth = 3;
     public static int torchDays = 3;
     public static boolean animals = true;
     public static boolean hides = true;
@@ -54,13 +50,14 @@ public class Config {
             PROGRESSION,
             "furnaceNeedsIron",
             true,
-            "The furnace needs a wrought iron ingot. This puts the Tinkers' smeltery and NTM's machines after the bloomery");
-        logsNeedAxe = bool(PROGRESSION, "logsNeedAxe", true, "Logs can't be broken without an axe");
-        planksNeedSaw = bool(
+            "The furnace needs a wrought iron ingot. This puts the Tinkers' smeltery and NTM's machines after the bloomery. Tinkers' oreberries don't craft into ingots then");
+        partBuilderNeedsCopper = bool(
             PROGRESSION,
-            "planksNeedSaw",
+            "partBuilderNeedsCopper",
             true,
-            "A log gives 2 planks by hand and the full amount with a saw");
+            "The Tinkers' part builder needs a copper ingot, so its stone tools come after the first copper");
+        logsNeedAxe = bool(PROGRESSION, "logsNeedAxe", true, "Logs can't be broken without an axe");
+        planksNeedSaw = bool(PROGRESSION, "planksNeedSaw", true, "Logs only turn into planks with a saw");
         fellTrees = bool(
             PROGRESSION,
             "fellTrees",
@@ -70,11 +67,6 @@ public class Config {
         thirst = bool(SURVIVAL, "thirst", true, "Players need water");
         waterMinutes = configuration
             .getInt("waterMinutes", SURVIVAL, 30, 1, 1000, "Minutes until a full player is dry");
-        foodRots = bool(SURVIVAL, "foodRots", true, "Food goes bad. NTM's canned food and golden apples never do");
-        foodDays = configuration
-            .getInt("foodDays", SURVIVAL, 12, 1, 10000, "Days food from vanilla and other mods stays good");
-        pests = bool(SURVIVAL, "pests", true, "Fresh food in chests attracts silverfish");
-        chestRules = bool(SURVIVAL, "chestRules", true, "Huge things like anvils and barrels don't fit into chests");
         landslides = bool(
             SURVIVAL,
             "landslides",
@@ -96,8 +88,6 @@ public class Config {
             "Farm animals have a sex, get used to you and are pregnant before they give birth");
         hides = bool(SURVIVAL, "hides", true, "Animals drop raw hides instead of leather");
         growDays = configuration.getInt("growDays", SURVIVAL, 4, 1, 100, "Days until a young animal is grown up");
-        daysPerMonth = configuration
-            .getInt("daysPerMonth", TIMES, 3, 1, 100, "Days in a month, fruit is ripe once a year");
         looseRocks = configuration
             .getInt("looseRocks", WORLD, 3, 0, 32, "Loose rocks and sticks on the ground per chunk");
         veinStones = bool(WORLD, "veinStones", true, "Small ore stones on the ground above NTNH's rich ore veins");
