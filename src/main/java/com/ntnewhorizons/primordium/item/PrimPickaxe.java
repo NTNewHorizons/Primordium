@@ -37,12 +37,12 @@ public class PrimPickaxe extends ItemPickaxe implements IPrimTool {
 
     @Override
     public int getMaxDamage(ItemStack stack) {
-        return (int) (super.getMaxDamage(stack) * Quality.bonus(stack, 1F));
+        return (int) (super.getMaxDamage(stack) * Quality.bonus(stack, 0.5F));
     }
 
     @Override
     public float getDigSpeed(ItemStack stack, Block block, int meta) {
-        return super.getDigSpeed(stack, block, meta) * Quality.bonus(stack, 0.5F);
+        return super.getDigSpeed(stack, block, meta) * Quality.bonus(stack, 0.2F);
     }
 
     @Override

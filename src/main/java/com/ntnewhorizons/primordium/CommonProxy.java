@@ -45,6 +45,8 @@ public class CommonProxy {
         com.ntnewhorizons.primordium.player.Progress.register();
         cpw.mods.fml.common.event.FMLInterModComms
             .sendMessage("Waila", "register", "com.ntnewhorizons.primordium.compat.WailaPlugin.register");
+        if (cpw.mods.fml.common.Loader.isModLoaded("TConstruct"))
+            MinecraftForge.EVENT_BUS.register(new com.ntnewhorizons.primordium.compat.Tinkers.Handler());
         sendHandlerInfo();
         NetworkRegistry.INSTANCE.registerGuiHandler(Primordium.instance, new GuiHandler());
         // after every ore generator, so the veins are already there

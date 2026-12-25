@@ -36,7 +36,7 @@ public class PrimHoe extends ItemHoe implements IPrimTool {
 
     @Override
     public int getMaxDamage(ItemStack stack) {
-        return (int) (super.getMaxDamage(stack) * Quality.bonus(stack, 1F));
+        return (int) (super.getMaxDamage(stack) * Quality.bonus(stack, 0.5F));
     }
 
     @Override

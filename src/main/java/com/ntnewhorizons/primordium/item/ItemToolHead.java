@@ -4,11 +4,13 @@ import java.util.List;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
 
 import com.ntnewhorizons.primordium.Primordium;
+import com.ntnewhorizons.primordium.compat.Tinkers;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -42,6 +44,15 @@ public class ItemToolHead extends ItemPrim {
     public void getSubItems(Item item, CreativeTabs tab, List list) {
         for (PMaterial material : PMaterial.values())
             if (material.has(type)) list.add(new ItemStack(item, 1, material.ordinal()));
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean advanced) {
+        Quality.addTooltip(stack, list);
+        if (Tinkers.getPart(stack) == null) return;
+        list.add(StatCollector.translateToLocal("tip.primordium.tinkers"));
+        if (Quality.get(stack) > 0) list.add(StatCollector.translateToLocal("tip.primordium.tinkers.quality"));
     }
 
     @SideOnly(Side.CLIENT)
