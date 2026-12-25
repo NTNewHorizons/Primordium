@@ -152,8 +152,8 @@ public class TileCrucible extends TileMachine {
             slots[MOLD] = ItemMold.fill(stack, metal, temp);
         } else if (stack.getItem() instanceof ItemVessel) {
             Metal inside = ItemVessel.getMetal(stack);
-            if (inside != null && inside != metal || !ItemVessel.getContents(stack)
-                .isEmpty()) return;
+            Map<Metal, Integer> contents = ItemVessel.getContents(stack);
+            if (inside != null && inside != metal || contents == null || !contents.isEmpty()) return;
             int units = Math.min(total(), ItemVessel.MAX_UNITS - ItemVessel.getUnits(stack));
             if (units <= 0) return;
             take(units);

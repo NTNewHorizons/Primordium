@@ -23,8 +23,8 @@ public class GuiVessel extends GuiPrim {
         int units = 0;
         for (int part : parts.values()) units += part;
         String text = metal == null ? tr("gui.primordium.wrong_mix")
-            : tr("gui.primordium.units", metal.getName(), units);
-        centered(text, 88, 62, metal == null ? WRONG : TEXT);
+            : tr("gui.primordium.units", metal.getName(), units + " / " + ItemVessel.MAX_UNITS);
+        centered(text, 88, 62, metal == null || units > ItemVessel.MAX_UNITS ? WRONG : TEXT);
         int y = 24;
         for (Map.Entry<Metal, Integer> part : parts.entrySet()) {
             String name = part.getKey()

@@ -45,6 +45,17 @@ public abstract class ContainerPrim extends Container {
     public ItemStack slotClick(int slot, int button, int mode, EntityPlayer user) {
         // number keys would swap a held vessel out of its locked slot
         if (mode == 2 && lockedHotbar() == button) return null;
+        if (mode == 2 && slot >= 0 && slot < own && button >= 0 && button < 9) {
+            // vanilla ignores the slot's limit here and puts the whole stack in
+            Slot target = (Slot) inventorySlots.get(slot);
+            ItemStack stack = user.inventory.getStackInSlot(button);
+            int limit = target.getSlotStackLimit();
+            if (stack != null && stack.stackSize > limit && !target.getHasStack() && target.isItemValid(stack)) {
+                target.putStack(stack.splitStack(limit));
+                user.inventory.markDirty();
+                return null;
+            }
+        }
         return super.slotClick(slot, button, mode, user);
     }
 
