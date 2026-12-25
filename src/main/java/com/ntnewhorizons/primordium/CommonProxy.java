@@ -36,7 +36,6 @@ public class CommonProxy {
 
     public void init(FMLInitializationEvent event) {
         Recipes.register();
-        com.ntnewhorizons.primordium.net.Net.register();
         com.ntnewhorizons.primordium.player.PrimEvents events = new com.ntnewhorizons.primordium.player.PrimEvents();
         MinecraftForge.EVENT_BUS.register(events);
         FMLCommonHandler.instance()

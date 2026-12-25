@@ -7,9 +7,7 @@ import java.util.List;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.passive.EntityChicken;
 import net.minecraft.entity.passive.EntityPig;
-import net.minecraft.init.Items;
 import net.minecraft.inventory.InventoryCrafting;
-import net.minecraft.item.EnumAction;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.CraftingManager;
@@ -34,8 +32,6 @@ import cpw.mods.fml.common.registry.GameRegistry;
 public class Harvest {
 
     private static final String[] POTS = { "toolPot", "toolSaucepan", "toolSkillet" };
-    private static final String[] DRINKS = { "juice", "smoothie", "soda", "tea", "coffee", "cider", "lemonade", "water",
-        "milk", "drink" };
 
     private static final List<Cooking.PotRecipe> COOKING = new ArrayList<>();
     private static final List<Grinding.Recipe> GRINDING = new ArrayList<>();
@@ -60,12 +56,12 @@ public class Harvest {
                     .get(ToolType.KNIFE),
                 1,
                 OreDictionary.WILDCARD_VALUE));
-        for (Item jug : new Item[] { PItems.jug, PItems.waterskin, PItems.woodenBucket }) CraftingManager.getInstance()
+        for (Item jug : new Item[] { PItems.jug, PItems.woodenBucket }) CraftingManager.getInstance()
             .getRecipeList()
             .add(new WaterRecipe(jug));
     }
 
-    /** A sip out of a jug is Pam's fresh water */
+    /** A cup out of a jug is Pam's fresh water */
     public static class WaterRecipe extends ShapelessOreRecipe {
 
         WaterRecipe(Item jug) {
@@ -191,18 +187,6 @@ public class Harvest {
 
     private static boolean has(ItemStack stack, String name) {
         return names(stack).contains(name);
-    }
-
-    /** What eating or drinking this does against thirst */
-    public static float waterIn(ItemStack stack) {
-        if (stack.getItemUseAction() == EnumAction.drink) return 6;
-        for (String name : names(stack)) {
-            if (name.equals("listAllfruit") || name.equals("listAllberry")) return 1;
-            if (!name.startsWith("food")) continue;
-            for (String drink : DRINKS) if (name.endsWith(drink)) return 6;
-            if (name.endsWith("soup") || name.endsWith("stew")) return 3;
-        }
-        return stack.getItem() == Items.melon ? 2 : stack.getItem() == Items.mushroom_stew ? 3 : 0;
     }
 
     /** Farm animals take Pam's crops as well */

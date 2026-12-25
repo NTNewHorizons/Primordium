@@ -45,7 +45,6 @@ public class PItems {
     public static Item spear;
     public static Item fireClay;
     public static Item jug;
-    public static Item waterskin;
     public static Item woodenBucket;
     public static Item pan;
     public static ItemMulti smallOre;
@@ -82,7 +81,6 @@ public class PItems {
         spear = add(new ItemSpear(), "wooden_spear");
         fireClay = add(new ItemKnappable("fire_clay"), "fire_clay");
         jug = add(new ItemDrinkware("jug", 4), "jug");
-        waterskin = add(new ItemDrinkware("waterskin", 8), "waterskin");
         woodenBucket = add(new ItemDrinkware("wooden_bucket", 4), "wooden_bucket");
 
         int molds = ToolType.values().length + 1;

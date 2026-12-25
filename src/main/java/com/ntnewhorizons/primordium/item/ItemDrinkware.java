@@ -4,7 +4,6 @@ import java.util.List;
 
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.EnumAction;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.MovingObjectPosition;
@@ -14,12 +13,11 @@ import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.BiomeDictionary;
 
 import com.ntnewhorizons.primordium.food.Liquid;
-import com.ntnewhorizons.primordium.player.PrimPlayer;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
-/** Jug, waterskin, wooden bucket. Holds sips of 250 mB. */
+/** Jug and wooden bucket, for the pot and the barrel. Holds sips of 250 mB. */
 public class ItemDrinkware extends ItemPrim {
 
     public static final int SIP = 250;
@@ -70,41 +68,19 @@ public class ItemDrinkware extends ItemPrim {
     }
 
     @Override
-    public EnumAction getItemUseAction(ItemStack stack) {
-        return EnumAction.drink;
-    }
-
-    @Override
-    public int getMaxItemUseDuration(ItemStack stack) {
-        return 24;
-    }
-
-    @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
         MovingObjectPosition hit = getMovingObjectPositionFromPlayer(world, player, true);
         if (hit != null && hit.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK
             && world.getBlock(hit.blockX, hit.blockY, hit.blockZ)
-                .getMaterial() == Material.water
-            && getSips(stack) < max) {
+                .getMaterial() == Material.water) {
             Liquid liquid = isSea(world, hit.blockX, hit.blockZ) ? Liquid.SALT_WATER : Liquid.WATER;
-            if (!world.isRemote && (getLiquid(stack) == null || getLiquid(stack) == liquid)) {
+            if (!world.isRemote && (getSips(stack) < max || getLiquid(stack) != liquid)) {
                 set(stack, liquid, max);
                 world.playSoundAtEntity(player, "random.splash", 0.3F, 1.5F);
                 player.inventoryContainer.detectAndSendChanges();
             }
             return stack;
         }
-        if (getSips(stack) > 0) player.setItemInUse(stack, getMaxItemUseDuration(stack));
-        return stack;
-    }
-
-    @Override
-    public ItemStack onEaten(ItemStack stack, World world, EntityPlayer player) {
-        Liquid liquid = getLiquid(stack);
-        if (world.isRemote || liquid == null) return stack;
-        PrimPlayer data = PrimPlayer.get(player);
-        data.drink(liquid.water);
-        set(stack, liquid, getSips(stack) - 1);
         return stack;
     }
 

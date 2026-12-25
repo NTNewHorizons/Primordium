@@ -39,8 +39,6 @@ public class ClientProxy extends CommonProxy {
             .getNextAvailableRenderId();
         cpw.mods.fml.client.registry.RenderingRegistry
             .registerBlockHandler(new com.ntnewhorizons.primordium.block.CampfireRenderer());
-        com.ntnewhorizons.primordium.player.Hud hud = new com.ntnewhorizons.primordium.player.Hud();
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(hud);
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.ntnewhorizons.primordium.entity.EntityThrownItem.class,
             new com.ntnewhorizons.primordium.entity.RenderThrownItem());

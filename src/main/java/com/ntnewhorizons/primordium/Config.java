@@ -20,8 +20,6 @@ public class Config {
     public static boolean planksNeedSaw = true;
     public static boolean fellTrees = true;
 
-    public static boolean thirst = true;
-    public static int waterMinutes = 30;
     public static boolean landslides = true;
     public static float caveInChance = 0.04F;
     public static int torchDays = 3;
@@ -64,9 +62,6 @@ public class Config {
             true,
             "Primordium axes cut down the whole tree. Off when Smart Tree Felling is installed");
 
-        thirst = bool(SURVIVAL, "thirst", true, "Players need water");
-        waterMinutes = configuration
-            .getInt("waterMinutes", SURVIVAL, 30, 1, 1000, "Minutes until a full player is dry");
         landslides = bool(
             SURVIVAL,
             "landslides",

@@ -114,7 +114,6 @@ public class Knapping {
         net.minecraft.item.Item[] leather = { Items.leather_helmet, Items.leather_chestplate, Items.leather_leggings,
             Items.leather_boots };
         for (int i = 0; i < 4; i++) add(Material.LEATHER, new ItemStack(leather[i]), clothes[i]);
-        add(Material.LEATHER, new ItemStack(PItems.waterskin), " XXX ", "  X  ", " XXX ", "XXXXX", " XXX ");
         add(
             Material.STRAW,
             new ItemStack(PItems.material.get("cordage"), 4),

@@ -2,20 +2,18 @@ package com.ntnewhorizons.primordium.food;
 
 import net.minecraft.util.StatCollector;
 
-/** Everything a barrel or a jug can hold. Water given is per 250 mB. */
+/** Everything a barrel or a jug can hold. */
 public enum Liquid {
 
-    WATER(0x3F60E0, 5),
-    SALT_WATER(0x4F80C0, -2),
-    LIMEWATER(0xD8E0D8, 0),
-    TANNIN(0x6A4020, 0);
+    WATER(0x3F60E0),
+    SALT_WATER(0x4F80C0),
+    LIMEWATER(0xD8E0D8),
+    TANNIN(0x6A4020);
 
     public final int color;
-    public final float water;
 
-    Liquid(int color, float water) {
+    Liquid(int color) {
         this.color = color;
-        this.water = water;
     }
 
     public String getName() {

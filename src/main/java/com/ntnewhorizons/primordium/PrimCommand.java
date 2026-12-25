@@ -9,7 +9,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.ChatComponentTranslation;
 
 import com.ntnewhorizons.primordium.heat.ItemHeat;
-import com.ntnewhorizons.primordium.player.PrimPlayer;
 
 public class PrimCommand extends CommandBase {
 
@@ -20,7 +19,7 @@ public class PrimCommand extends CommandBase {
 
     @Override
     public String getCommandUsage(ICommandSender sender) {
-        return "/primordium water <0-20> | heat <C>";
+        return "/primordium heat <C>";
     }
 
     @Override
@@ -37,14 +36,13 @@ public class PrimCommand extends CommandBase {
         }
         EntityPlayerMP player = getCommandSenderAsPlayer(sender);
         if (args.length < 2) throw new WrongUsageException(getCommandUsage(sender));
-        else if (args[0].equals("water")) PrimPlayer.get(player).water = parseIntBounded(sender, args[1], 0, 20);
-        else if (args[0].equals("heat") && player.getHeldItem() != null)
+        if (args[0].equals("heat") && player.getHeldItem() != null)
             ItemHeat.set(player.getHeldItem(), parseIntBounded(sender, args[1], 0, 2000));
         else throw new WrongUsageException(getCommandUsage(sender));
     }
 
     @Override
     public List addTabCompletionOptions(ICommandSender sender, String[] args) {
-        return args.length == 1 ? getListOfStringsMatchingLastWord(args, "water", "heat") : null;
+        return args.length == 1 ? getListOfStringsMatchingLastWord(args, "heat") : null;
     }
 }
