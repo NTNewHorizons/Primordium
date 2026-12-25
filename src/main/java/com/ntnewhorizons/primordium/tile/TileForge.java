@@ -66,7 +66,7 @@ public class TileForge extends TileFire {
 
     private void cast(int slot, Meltable melt, float heat) {
         for (int i = MOLDS; i < slots.length; i++) {
-            if (slots[i] == null || !ItemMold.accepts(slots[i], melt.metal)) continue;
+            if (slots[i] == null || slots[i].stackSize > 1 || !ItemMold.accepts(slots[i], melt.metal)) continue;
             int units = ItemMold.units(slots[i]);
             int needed = (units + melt.units - 1) / melt.units;
             if (slots[slot].stackSize < needed || needed * melt.units != units) continue;

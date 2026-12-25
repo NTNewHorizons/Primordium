@@ -29,7 +29,7 @@ public class Config {
     public static int looseRocks = 3;
     public static boolean veinStones = true;
 
-    public static int pitKilnTicks = 6000;
+    public static int pitKilnTicks = 2400;
     public static int charcoalTicks = 6000;
     public static int bloomeryTicks = 6000;
 
@@ -87,7 +87,7 @@ public class Config {
             .getInt("looseRocks", WORLD, 3, 0, 32, "Loose rocks and sticks on the ground per chunk");
         veinStones = bool(WORLD, "veinStones", true, "Small ore stones on the ground above NTNH's rich ore veins");
 
-        pitKilnTicks = configuration.getInt("pitKilnTicks", TIMES, 6000, 20, 1000000, "How long a pit kiln burns");
+        pitKilnTicks = configuration.getInt("pitKilnTicks", TIMES, 2400, 20, 1000000, "How long a pit kiln burns");
         charcoalTicks = configuration
             .getInt("charcoalTicks", TIMES, 6000, 20, 1000000, "How long a charcoal pit burns");
         bloomeryTicks = configuration.getInt("bloomeryTicks", TIMES, 6000, 20, 1000000, "How long a bloomery burns");

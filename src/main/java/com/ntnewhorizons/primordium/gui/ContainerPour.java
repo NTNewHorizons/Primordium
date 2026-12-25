@@ -52,6 +52,9 @@ public class ContainerPour extends ContainerPrim {
         Metal metal = ItemVessel.getMetal(vessel);
         int units = ItemMold.units(mold);
         if (!ItemMold.accepts(mold, metal) || ItemVessel.getUnits(vessel) < units) return;
+        ItemStack rest = mold.splitStack(mold.stackSize - 1);
+        if (rest.stackSize > 0 && !player.inventory.addItemStackToInventory(rest))
+            player.dropPlayerItemWithRandomChoice(rest, false);
         inv.setInventorySlotContents(0, ItemMold.fill(mold, metal, ItemHeat.get(vessel)));
         ItemVessel.setMetal(vessel, metal, ItemVessel.getUnits(vessel) - units);
         player.worldObj.playSoundAtEntity(player, "random.fizz", 0.2F, 0.8F);

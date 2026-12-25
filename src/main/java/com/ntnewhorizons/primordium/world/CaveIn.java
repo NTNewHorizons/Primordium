@@ -19,13 +19,22 @@ import com.ntnewhorizons.primordium.block.PBlocks;
 public class CaveIn {
 
     private static final int BEAM_RANGE = 4;
-    private static final int MAX_BLOCKS = 60;
+    private static final int MAX_BLOCKS = 100;
+
+    private static boolean isStone(Block block) {
+        return block == Blocks.stone || block.getUnlocalizedName()
+            .startsWith("tile.stone_");
+    }
 
     private static boolean isRock(Block block) {
-        return block == Blocks.stone || block.getUnlocalizedName()
-            .contains("ore_")
-            || block.getUnlocalizedName()
-                .startsWith("tile.stone_");
+        return isStone(block) || block.getUnlocalizedName()
+            .contains("ore_");
+    }
+
+    /** Ore and depth rock stay up */
+    private static boolean canCollapse(World world, int x, int y, int z) {
+        Block block = world.getBlock(x, y, z);
+        return isStone(block) && block.getBlockHardness(world, x, y, z) >= 0 && !isSupported(world, x, y, z);
     }
 
     private static boolean isLoose(Block block) {
@@ -69,23 +78,33 @@ public class CaveIn {
         if (isSupported(world, x, y, z)) return 0;
         int radius = 2 + rand.nextInt(3);
         int fallen = 0;
-        for (int up = 1; up <= 4; up++)
-            for (int dx = -radius; dx <= radius; dx++) for (int dz = -radius; dz <= radius; dz++) {
-                if (dx * dx + dz * dz > radius * radius || fallen >= MAX_BLOCKS
-                    || rand.nextFloat() > 0.55F + 0.45F / up) continue;
-                int bx = x + dx;
+        for (int dx = -radius; dx <= radius; dx++) for (int dz = -radius; dz <= radius; dz++) {
+            if (dx * dx + dz * dz > radius * radius) continue;
+            int bx = x + dx;
+            int bz = z + dz;
+            boolean falling = false;
+            for (int up = 1; up <= 4 && fallen < MAX_BLOCKS; up++) {
                 int by = y + up;
-                int bz = z + dz;
-                if (!isRock(world.getBlock(bx, by, bz)) || up > 1 && isRock(world.getBlock(bx, by - 1, bz))) continue;
+                if (!falling && !BlockFalling.func_149831_e(world, bx, by - 1, bz)) continue;
+                if (!canCollapse(world, bx, by, bz) || rand.nextFloat() > 0.55F + 0.45F / up) {
+                    if (falling) break;
+                    continue;
+                }
                 world.setBlock(bx, by, bz, Blocks.cobblestone, 0, 2);
-                if (drop(world, bx, by, bz)) fallen++;
+                fall(world, bx, by, bz);
+                falling = true;
+                fallen++;
             }
+        }
         if (fallen > 0) world.playSoundEffect(x + 0.5, y + 1, z + 0.5, "random.explode", 1.5F, 0.6F);
         return fallen;
     }
 
     private static boolean drop(World world, int x, int y, int z) {
-        if (!BlockFalling.func_149831_e(world, x, y - 1, z)) return false;
+        return BlockFalling.func_149831_e(world, x, y - 1, z) && fall(world, x, y, z);
+    }
+
+    private static boolean fall(World world, int x, int y, int z) {
         EntityFallingBlock falling = new EntityFallingBlock(
             world,
             x + 0.5,

@@ -147,7 +147,7 @@ public class TileCrucible extends TileMachine {
         if (stack == null) return;
         Metal metal = getMetal();
         if (stack.getItem() instanceof ItemMold) {
-            if (!ItemMold.accepts(stack, metal) || total() < ItemMold.units(stack)) return;
+            if (stack.stackSize > 1 || !ItemMold.accepts(stack, metal) || total() < ItemMold.units(stack)) return;
             take(ItemMold.units(stack));
             slots[MOLD] = ItemMold.fill(stack, metal, temp);
         } else if (stack.getItem() instanceof ItemVessel) {
