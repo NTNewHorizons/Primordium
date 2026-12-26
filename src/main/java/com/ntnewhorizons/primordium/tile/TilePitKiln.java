@@ -12,7 +12,7 @@ import com.ntnewhorizons.primordium.item.PItems;
 import com.ntnewhorizons.primordium.recipe.Firing;
 import com.ntnewhorizons.primordium.recipe.Recipes;
 
-/** Slots 0-3 pottery, 4 straw, 5 logs */
+/** Slots 0-3 pottery, 4 straw, 5-12 logs of any wood */
 public class TilePitKiln extends TileInv implements IStatus {
 
     private static final int NEEDED = 8;
@@ -20,11 +20,17 @@ public class TilePitKiln extends TileInv implements IStatus {
     private long done = -1;
 
     public TilePitKiln() {
-        super(6);
+        super(5 + NEEDED);
     }
 
     private int count(int slot) {
         return slots[slot] == null ? 0 : slots[slot].stackSize;
+    }
+
+    private int logs() {
+        int logs = 0;
+        for (int i = 5; i < slots.length; i++) logs += count(i);
+        return logs;
     }
 
     public void click(EntityPlayer player, ItemStack held, float hx, float hz) {
@@ -46,8 +52,12 @@ public class TilePitKiln extends TileInv implements IStatus {
             }
         }
         if (held != null && held.stackSize > 0) {
-            if (held.getItem() == PItems.straw && count(4) < NEEDED) fill(4, held);
-            else if (count(4) == NEEDED && count(5) < NEEDED && Recipes.isLog(held)) fill(5, held);
+            if (held.getItem() == PItems.straw && count(4) < NEEDED) fill(4, held, NEEDED - count(4));
+            else if (count(4) == NEEDED && logs() < NEEDED && Recipes.isLog(held)) {
+                int slot = 5;
+                while (slots[slot] != null && !slots[slot].isItemEqual(held)) slot++;
+                fill(slot, held, NEEDED - logs());
+            }
         }
         player.inventoryContainer.detectAndSendChanges();
         updateStage();
@@ -59,14 +69,13 @@ public class TilePitKiln extends TileInv implements IStatus {
             new net.minecraft.util.ChatComponentTranslation(
                 "status.primordium.burning",
                 Math.max(0, done - worldObj.getTotalWorldTime()) / 20));
-        else if (count(5) < NEEDED)
-            lines.add(new net.minecraft.util.ChatComponentTranslation("status.primordium.kiln", count(4), count(5)));
+        else if (logs() < NEEDED)
+            lines.add(new net.minecraft.util.ChatComponentTranslation("status.primordium.kiln", count(4), logs()));
         else lines.add(new net.minecraft.util.ChatComponentTranslation("status.primordium.light"));
     }
 
-    private void fill(int slot, ItemStack held) {
-        if (slots[slot] != null && !slots[slot].isItemEqual(held)) return;
-        int amount = Math.min(NEEDED - count(slot), held.stackSize);
+    private void fill(int slot, ItemStack held, int room) {
+        int amount = Math.min(room, held.stackSize);
         if (slots[slot] == null) slots[slot] = held.splitStack(amount);
         else {
             slots[slot].stackSize += amount;
@@ -86,13 +95,13 @@ public class TilePitKiln extends TileInv implements IStatus {
     }
 
     private void updateStage() {
-        int stage = (count(4) + 1) / 2 + (count(5) + 1) / 2;
+        int stage = (count(4) + 1) / 2 + (logs() + 1) / 2;
         worldObj.setBlockMetadataWithNotify(xCoord, yCoord, zCoord, done >= 0 ? BlockPitKiln.BURNING : stage, 3);
         sync();
     }
 
     public boolean light() {
-        if (done >= 0 || count(5) < NEEDED || !BlockTile.walled(worldObj, xCoord, yCoord, zCoord)) return false;
+        if (done >= 0 || logs() < NEEDED || !BlockTile.walled(worldObj, xCoord, yCoord, zCoord)) return false;
         if (!worldObj.isAirBlock(xCoord, yCoord + 1, zCoord)
             && worldObj.getBlock(xCoord, yCoord + 1, zCoord) != Blocks.fire) return false;
         done = worldObj.getTotalWorldTime() + Config.pitKilnTicks;
@@ -111,7 +120,7 @@ public class TilePitKiln extends TileInv implements IStatus {
         }
         for (int i = 0; i < 4; i++) if (slots[i] != null) slots[i] = Firing.fire(slots[i]);
         slots[4] = null;
-        slots[5] = null;
+        for (int i = 5; i < slots.length; i++) slots[i] = null;
         done = -1;
         if (worldObj.getBlock(xCoord, yCoord + 1, zCoord) == Blocks.fire)
             worldObj.setBlockToAir(xCoord, yCoord + 1, zCoord);
