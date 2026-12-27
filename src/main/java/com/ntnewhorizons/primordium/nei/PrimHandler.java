@@ -37,6 +37,7 @@ public abstract class PrimHandler extends TemplateRecipeHandler {
     protected PrimHandler(String id, Object... stations) {
         this.id = id;
         this.stations = stations;
+        loadTransferRects();
     }
 
     protected static class Entry {
@@ -137,6 +138,8 @@ public abstract class PrimHandler extends TemplateRecipeHandler {
 
     @Override
     public void loadTransferRects() {
+        // NEI's constructor calls this before there is an id
+        if (id == null) return;
         int y = id.equals("knapping") ? KNAP_ROW : ROW;
         transferRects.add(new RecipeTransferRect(new Rectangle(106, y, 22, 16), getOverlayIdentifier()));
     }

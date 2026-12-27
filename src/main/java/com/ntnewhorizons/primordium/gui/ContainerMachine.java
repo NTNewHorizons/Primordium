@@ -51,6 +51,8 @@ public class ContainerMachine extends ContainerPrim {
     @Override
     public void detectAndSendChanges() {
         super.detectAndSendChanges();
+        // a double click runs this on the client too, where the tile knows nothing
+        if (player.worldObj.isRemote) return;
         tile.refreshFields();
         for (int i = 0; i < sent.length; i++) {
             if (tile.fields[i] == sent[i]) continue;

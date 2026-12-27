@@ -1,6 +1,11 @@
 package com.ntnewhorizons.primordium.food;
 
+import net.minecraft.init.Blocks;
+import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /** Everything a barrel or a jug can hold. */
 public enum Liquid {
@@ -18,6 +23,20 @@ public enum Liquid {
 
     public String getName() {
         return StatCollector.translateToLocal("liquid.primordium." + name().toLowerCase());
+    }
+
+    private boolean isWater() {
+        return this == WATER || this == SALT_WATER;
+    }
+
+    @SideOnly(Side.CLIENT)
+    public IIcon getIcon() {
+        return (isWater() ? Blocks.water : Blocks.snow).getIcon(1, 0);
+    }
+
+    @SideOnly(Side.CLIENT)
+    public int getTint() {
+        return isWater() ? Blocks.water.getBlockColor() : color;
     }
 
     public static Liquid of(int id) {

@@ -14,6 +14,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.ntnewhorizons.primordium.item.ItemFirestarter;
+import com.ntnewhorizons.primordium.recipe.Recipes;
 import com.ntnewhorizons.primordium.tile.TileLogPile;
 
 import cpw.mods.fml.relauncher.Side;
@@ -39,6 +40,8 @@ public class BlockLogPile extends BlockTile implements IIgnitable {
         float hz) {
         ItemStack held = player.getHeldItem();
         if (held != null && held.getItem() instanceof ItemFirestarter) return false;
+        // anything else is there to cover the pile
+        if (held != null && !Recipes.isLog(held) && !ItemFirestarter.isFlint(held)) return false;
         if (world.isRemote) return true;
         if (ItemFirestarter.isFlint(held)) return ignite(world, x, y, z);
         TileLogPile pile = (TileLogPile) world.getTileEntity(x, y, z);

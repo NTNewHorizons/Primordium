@@ -6,7 +6,6 @@ import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.TextureMap;
-import net.minecraft.init.Blocks;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
@@ -90,15 +89,7 @@ public abstract class GuiPrim extends GuiContainer {
 
     /** Water has its own picture, everything else is a plain surface in the liquid's colour */
     protected void fill(int x, int y, int w, int h, float part, Liquid liquid) {
-        boolean water = liquid == Liquid.WATER || liquid == Liquid.SALT_WATER;
-        fill(
-            x,
-            y,
-            w,
-            h,
-            part,
-            (water ? Blocks.water : Blocks.snow).getIcon(1, 0),
-            water ? Blocks.water.getBlockColor() : liquid.color);
+        fill(x, y, w, h, part, liquid.getIcon(), liquid.getTint());
     }
 
     /** Fills the area from the bottom up with a picture from the block texture */

@@ -13,8 +13,11 @@ import com.ntnewhorizons.primordium.recipe.Recipes;
 public class TileLogPile extends TileInv implements IStatus {
 
     private static final int MAX = 16;
+    /** Seconds until a pile with air at it burns away */
+    private static final int AIR = 20;
 
     private long done = -1;
+    private int air;
 
     public TileLogPile() {
         super(4);
@@ -33,6 +36,7 @@ public class TileLogPile extends TileInv implements IStatus {
             new net.minecraft.util.ChatComponentTranslation(
                 "status.primordium.burning",
                 Math.max(0, done - worldObj.getTotalWorldTime()) / 20));
+        if (air > 0) lines.add(new net.minecraft.util.ChatComponentTranslation("status.primordium.air", AIR - air));
     }
 
     public boolean add(ItemStack held) {
@@ -90,37 +94,43 @@ public class TileLogPile extends TileInv implements IStatus {
             return;
         }
         if ((worldObj.getTotalWorldTime() + xCoord + zCoord) % 20 != 0) return;
-        for (ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) checkSide(dir);
+        boolean open = false;
+        for (ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) open |= isOpen(dir);
+        air = open ? air + 1 : 0;
+        markDirty();
+        if (air < AIR) return;
+        java.util.Arrays.fill(slots, null);
+        worldObj.setBlock(xCoord, yCoord, zCoord, Blocks.fire);
     }
 
-    /** The fire spreads to other piles. Where air gets in the pile burns away. */
-    private void checkSide(ForgeDirection dir) {
+    /** True where air gets in. The fire spreads to other piles. */
+    private boolean isOpen(ForgeDirection dir) {
         int x = xCoord + dir.offsetX;
         int y = yCoord + dir.offsetY;
         int z = zCoord + dir.offsetZ;
         Block block = worldObj.getBlock(x, y, z);
         if (block == PBlocks.logPile) {
             PBlocks.logPile.ignite(worldObj, x, y, z);
-            return;
+            return false;
         }
-        if (block == PBlocks.charcoal) return;
+        if (block == PBlocks.charcoal) return false;
         if (block.isSideSolid(worldObj, x, y, z, dir.getOpposite())
-            && !block.isFlammable(worldObj, x, y, z, dir.getOpposite())) return;
+            && !block.isFlammable(worldObj, x, y, z, dir.getOpposite())) return false;
         if (block.isAir(worldObj, x, y, z)) worldObj.setBlock(x, y, z, Blocks.fire);
-        if (worldObj.rand.nextInt(4) != 0) return;
-        java.util.Arrays.fill(slots, null);
-        worldObj.setBlock(xCoord, yCoord, zCoord, Blocks.fire);
+        return true;
     }
 
     @Override
     public void readFromNBT(NBTTagCompound nbt) {
         super.readFromNBT(nbt);
         done = nbt.getLong("done");
+        air = nbt.getInteger("air");
     }
 
     @Override
     public void writeToNBT(NBTTagCompound nbt) {
         super.writeToNBT(nbt);
         nbt.setLong("done", done);
+        nbt.setInteger("air", air);
     }
 }

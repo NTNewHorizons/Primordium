@@ -13,6 +13,7 @@ import net.minecraftforge.oredict.OreDictionary;
 import com.ntnewhorizons.primordium.block.PBlocks;
 import com.ntnewhorizons.primordium.heat.Meltable;
 import com.ntnewhorizons.primordium.heat.Metal;
+import com.ntnewhorizons.primordium.item.ItemLiquid;
 import com.ntnewhorizons.primordium.item.ItemMold;
 import com.ntnewhorizons.primordium.item.ItemPan;
 import com.ntnewhorizons.primordium.item.ItemPart;
@@ -26,6 +27,8 @@ import com.ntnewhorizons.primordium.recipe.Firing;
 import com.ntnewhorizons.primordium.recipe.Grinding;
 import com.ntnewhorizons.primordium.recipe.Knapping;
 import com.ntnewhorizons.primordium.recipe.Recipes;
+
+import codechicken.nei.recipe.IUsageHandler;
 
 /** NEI keeps the class names, see the list in CommonProxy */
 public class Pages {
@@ -107,6 +110,12 @@ public class Pages {
 
         public KnappingPage() {
             super("knapping", PItems.rock, Items.clay_ball, Items.leather, PItems.straw);
+        }
+
+        /** The stations are the ingredients here, clay should not list what is made of rock */
+        @Override
+        public IUsageHandler getUsageAndCatalystHandler(String inputId, Object... ingredients) {
+            return getUsageHandler(inputId, ingredients);
         }
 
         @Override
@@ -350,11 +359,13 @@ public class Pages {
             for (Brewing.Recipe recipe : Brewing.RECIPES) {
                 ItemStack input = new ItemStack(recipe.input, 1, recipe.meta);
                 String time = recipe.isQuick() ? tr("gui.primordium.open")
-                    : tr("nei.primordium.barrel.sealed", recipe.time / 1200);
+                    : tr("nei.primordium.barrel.sealed", Math.round(recipe.time / 1200F));
                 String name = recipe.from.getName() + (recipe.to == null ? "" : " > " + recipe.to.getName());
                 list.add(
-                    new Entry(recipe.to == null ? recipe.output : new ItemStack(PBlocks.barrel), input)
-                        .text(name, recipe.amount + " mB, " + time));
+                    new Entry(
+                        recipe.to == null ? recipe.output : ItemLiquid.stack(recipe.to),
+                        ItemLiquid.stack(recipe.from),
+                        input).text(name, recipe.amount + " mB, " + time));
             }
         }
     }

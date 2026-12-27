@@ -35,6 +35,7 @@ public class PItems {
 
     public static Item rock;
     public static Item straw;
+    public static Item liquid;
     public static Item firestarter;
     public static Item bowDrill;
     public static Item flintPyrite;
@@ -82,6 +83,8 @@ public class PItems {
         fireClay = add(new ItemKnappable("fire_clay"), "fire_clay");
         jug = add(new ItemDrinkware("jug", 4), "jug");
         woodenBucket = add(new ItemDrinkware("wooden_bucket", 4), "wooden_bucket");
+
+        liquid = add(new ItemLiquid(), "liquid");
 
         int molds = ToolType.values().length + 1;
         String[] clay = new String[molds + 2 + POTTERY.length];
