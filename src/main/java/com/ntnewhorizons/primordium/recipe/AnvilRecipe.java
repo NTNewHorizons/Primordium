@@ -140,7 +140,7 @@ public class AnvilRecipe {
     }
 
     public static void register() {
-        RECIPES.add(new AnvilRecipe("bloom", Metal.IRON, "bloom", 1, new ItemStack(Items.iron_ingot), 2, HIT, HIT));
+        RECIPES.add(new AnvilRecipe("bloom", Metal.IRON, "bloom", 1, new ItemStack(Items.iron_ingot, 2), 2, HIT, HIT));
         add("carbon", Metal.PIG_IRON, "ingot", 1, Recipes.ingot(Metal.STEEL), HIT, HIT);
         for (PMaterial material : PMaterial.values()) {
             if (material.metal == null) continue;

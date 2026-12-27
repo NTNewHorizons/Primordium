@@ -15,6 +15,8 @@ public class Config {
 
     public static boolean removeVanillaTools = true;
     public static boolean furnaceNeedsIron = true;
+    public static boolean furnaceRefusesIron = true;
+    public static boolean pressNeedsSheets = true;
     public static boolean partBuilderNeedsCopper = true;
     public static boolean logsNeedAxe = true;
     public static boolean planksNeedSaw = true;
@@ -49,6 +51,16 @@ public class Config {
             "furnaceNeedsIron",
             true,
             "The furnace needs a wrought iron ingot. This puts the Tinkers' smeltery and NTM's machines after the bloomery. Tinkers' oreberries don't craft into ingots then");
+        furnaceRefusesIron = bool(
+            PROGRESSION,
+            "furnaceRefusesIron",
+            true,
+            "The normal, bricked and Tinkers' slab furnaces can't smelt iron. NTM's iron furnace and the Tinkers' smeltery can");
+        pressNeedsSheets = bool(
+            PROGRESSION,
+            "pressNeedsSheets",
+            true,
+            "NTM's burner press is made of iron sheets from the anvil instead of ingots");
         partBuilderNeedsCopper = bool(
             PROGRESSION,
             "partBuilderNeedsCopper",

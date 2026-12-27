@@ -252,10 +252,14 @@ public class Recipes {
         }
         // NTM's brick furnace smelts just as well and only asks for bricks
         Block brickFurnace = GameRegistry.findBlock("hbm", "tile.machine_furnace_brick_off");
+        Block slabFurnace = GameRegistry.findBlock("TConstruct", "FurnaceSlab");
         if (Config.furnaceNeedsIron) {
             removed.add(Item.getItemFromBlock(Blocks.furnace));
             if (brickFurnace != null) removed.add(Item.getItemFromBlock(brickFurnace));
+            if (slabFurnace != null) removed.add(Item.getItemFromBlock(slabFurnace));
         }
+        Block press = Config.pressNeedsSheets ? GameRegistry.findBlock("hbm", "tile.machine_press") : null;
+        if (press != null) removed.add(Item.getItemFromBlock(press));
 
         Item berries = GameRegistry.findItem("TConstruct", "oreBerries");
         ItemStack berry = Config.furnaceNeedsIron && berries != null ? new ItemStack(berries) : null;
@@ -305,6 +309,29 @@ public class Recipes {
                 Items.iron_ingot,
                 'S',
                 "stone"));
+        if (Config.furnaceNeedsIron && slabFurnace != null) recipes.add(
+            new ShapedOreRecipe(
+                slabFurnace,
+                "SSS",
+                "SIS",
+                "SSS",
+                'S',
+                new ItemStack(Blocks.stone_slab, 1, 3),
+                'I',
+                Items.iron_ingot));
+        if (press != null) recipes.add(
+            new ShapedOreRecipe(
+                press,
+                "SSS",
+                "FPB",
+                'S',
+                "sheetIron",
+                'F',
+                Blocks.furnace,
+                'P',
+                Blocks.piston,
+                'B',
+                "blockIron"));
     }
 
     /** Tinkers' has one for each vanilla wood */

@@ -33,6 +33,7 @@ import com.ntnewhorizons.primordium.item.PrimAxe;
 import com.ntnewhorizons.primordium.item.ToolType;
 import com.ntnewhorizons.primordium.recipe.Firing;
 import com.ntnewhorizons.primordium.recipe.Recipes;
+import com.ntnewhorizons.primordium.recipe.Smelting;
 import com.ntnewhorizons.primordium.tile.TileAnvil;
 import com.ntnewhorizons.primordium.tile.TileLogPile;
 import com.ntnewhorizons.primordium.tile.TilePitKiln;
@@ -222,7 +223,8 @@ public class EventHandler {
         String tip = BlockCharcoal.isCharcoal(event.itemStack) ? "tip.primordium.charcoal"
             : event.itemStack.getItem() == PItems.grill || event.itemStack.getItem() == PItems.pot
                 ? "tip.primordium.campfire_part"
-                : null;
+                : Smelting.isWeakFurnace(event.itemStack) ? "tip.primordium.weak_furnace"
+                    : Smelting.isTooHard(event.itemStack) ? "tip.primordium.hard_ore" : null;
         if (tip != null) event.toolTip.add(EnumChatFormatting.GRAY + StatCollector.translateToLocal(tip));
     }
 
