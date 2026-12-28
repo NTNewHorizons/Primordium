@@ -99,7 +99,7 @@ public class Recipes {
         Item cordage = m("cordage");
         // stone age
         shaped(PItems.firestarter, " S", "S ", 'S', "stickWood");
-        shaped(PItems.bowDrill, " SC", "SKS", " S ", 'S', "stickWood", 'C', cordage, 'K', knife);
+        mixed(PItems.bowDrill, "stickWood", cordage, cordage, knife);
         mixed(PItems.flintPyrite, Items.flint, PItems.smallOre.stack("iron", 1));
         shaped(new ItemStack(Blocks.cobblestone), "RR", "RR", 'R', PItems.rock);
         mixed(new ItemStack(Items.stick, 4), "logWood", hammer);
@@ -166,7 +166,17 @@ public class Recipes {
     }
 
     public static boolean isFlux(ItemStack stack) {
-        return stack != null && (stack.getItem() == m("flux") || isOre(stack, "dustBorax"));
+        return stack != null
+            && (stack.getItem() == m("flux") || isOre(stack, "dustBorax") || isNtmFlux(stack.getItem()));
+    }
+
+    /** Null without NTM */
+    public static Item ntmFlux() {
+        return GameRegistry.findItem("hbm", "item.powder_flux");
+    }
+
+    private static boolean isNtmFlux(Item item) {
+        return item != null && item == ntmFlux();
     }
 
     private static ItemStack oreOf(int ore) {

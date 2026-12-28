@@ -293,6 +293,13 @@ public class Pages {
         }
     }
 
+    private static List<ItemStack> fluxes() {
+        List<ItemStack> list = new java.util.ArrayList<>();
+        list.add(new ItemStack(PItems.material.get("flux")));
+        if (Recipes.ntmFlux() != null) list.add(new ItemStack(Recipes.ntmFlux()));
+        return list;
+    }
+
     public static class WeldingPage extends PrimHandler {
 
         public WeldingPage() {
@@ -301,16 +308,16 @@ public class Pages {
 
         @Override
         protected void collect(List<Entry> list) {
-            ItemStack flux = new ItemStack(PItems.material.get("flux"));
             for (PMaterial material : PMaterial.values()) {
                 if (material.metal == null) continue;
                 Metal metal = material.metal;
                 ItemStack blade = new ItemStack(PItems.heads.get(ToolType.KNIFE), 1, material.ordinal());
                 for (ItemStack half : new ItemStack[] { input(metal, "ingot", 1), input(metal, "sheet", 1), blade })
                     list.add(
-                        new Entry(AnvilRecipe.weld(half, half), half, half.copy(), flux).text(
-                            tr("nei.primordium.anvil.tier", Math.max(0, metal.anvilTier() - 1)),
-                            tr("nei.primordium.heat", metal.melting * 3 / 4)));
+                        new Entry(AnvilRecipe.weld(half, half), half, half.copy()).any(fluxes())
+                            .text(
+                                tr("nei.primordium.anvil.tier", Math.max(0, metal.anvilTier() - 1)),
+                                tr("nei.primordium.heat", metal.melting * 3 / 4)));
             }
         }
     }
@@ -342,7 +349,7 @@ public class Pages {
             list.add(
                 new Entry(Recipes.ingot(Metal.PIG_IRON)).any(many(OreDictionary.getOres("oreIron"), 1))
                     .any(java.util.Collections.singletonList(coal(1)))
-                    .any(java.util.Collections.singletonList(new ItemStack(PItems.material.get("flux"))))
+                    .any(fluxes())
                     .any(java.util.Collections.singletonList(new ItemStack(PItems.tuyere)))
                     .text(tr("nei.primordium.blast_furnace.how"), tr("nei.primordium.blast_furnace.how.2")));
         }

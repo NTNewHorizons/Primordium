@@ -187,10 +187,14 @@ public class Animals {
             Math.max(0, due - today(animal)));
     }
 
-    /** Leather has to be made, animals only leave a raw hide */
+    /** Leather has to be made, animals and monsters only leave a raw hide */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onDrops(LivingDropsEvent event) {
-        if (!Config.hides || !(event.entityLiving instanceof EntityAnimal) || event.entity.worldObj.isRemote) return;
+        if (!Config.hides || event.entityLiving instanceof EntityPlayer || event.entity.worldObj.isRemote) return;
+        if (!(event.entityLiving instanceof EntityAnimal)) {
+            hideLeather(event);
+            return;
+        }
         for (int i = event.drops.size() - 1; i >= 0; i--) if (event.drops.get(i)
             .getEntityItem()
             .getItem() == Items.leather) event.drops.remove(i);
@@ -199,6 +203,15 @@ public class Animals {
             : event.entity instanceof EntitySheep || event.entity instanceof EntityPig ? "medium"
                 : event.entity instanceof EntityWolf ? "small" : null;
         if (size != null) drop(event, new ItemStack(PItems.material.get("raw_hide_" + size)));
+    }
+
+    /** Special Mobs has creepers and spiders that drop leather */
+    private static void hideLeather(LivingDropsEvent event) {
+        for (EntityItem drop : event.drops) {
+            ItemStack stack = drop.getEntityItem();
+            if (stack != null && stack.getItem() == Items.leather)
+                drop.setEntityItemStack(new ItemStack(PItems.material.get("raw_hide_small"), stack.stackSize));
+        }
     }
 
     private static void drop(LivingDropsEvent event, ItemStack stack) {

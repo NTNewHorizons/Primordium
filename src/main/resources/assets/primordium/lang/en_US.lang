@@ -343,6 +343,7 @@ item.primordium.pot.name=Cooking Pot
 gui.primordium.units=%s: %s
 gui.primordium.boiling=Boiling
 gui.primordium.anvil.no_plan=Pick what to make
+gui.primordium.forge.mold=Mold slot, melted metal pours in here
 gui.primordium.plan=Plans
 gui.primordium.needs=Takes %s
 gui.primordium.last=Last: %s

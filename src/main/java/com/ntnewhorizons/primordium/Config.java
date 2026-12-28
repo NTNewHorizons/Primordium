@@ -93,7 +93,7 @@ public class Config {
             "animals",
             true,
             "Farm animals have a sex, get used to you and are pregnant before they give birth");
-        hides = bool(SURVIVAL, "hides", true, "Animals drop raw hides instead of leather");
+        hides = bool(SURVIVAL, "hides", true, "Animals and monsters drop raw hides instead of leather");
         growDays = configuration.getInt("growDays", SURVIVAL, 4, 1, 100, "Days until a young animal is grown up");
         looseRocks = configuration
             .getInt("looseRocks", WORLD, 3, 0, 32, "Loose rocks and sticks on the ground per chunk");

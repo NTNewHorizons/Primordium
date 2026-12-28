@@ -343,6 +343,7 @@ item.primordium.pot.name=Котелок
 gui.primordium.units=%s: %s
 gui.primordium.boiling=Кипит
 gui.primordium.anvil.no_plan=Выбери, что ковать
+gui.primordium.forge.mold=Слот для формы, сюда льётся расплавленный металл
 gui.primordium.plan=Чертежи
 gui.primordium.needs=Нужно: %s
 gui.primordium.last=Последний: %s

@@ -1,6 +1,9 @@
 package com.ntnewhorizons.primordium.gui;
 
+import net.minecraft.inventory.Slot;
+
 import com.ntnewhorizons.primordium.tile.TileCampfire;
+import com.ntnewhorizons.primordium.tile.TileForge;
 
 public class GuiFire extends GuiPrim {
 
@@ -32,6 +35,12 @@ public class GuiFire extends GuiPrim {
                 tip(campfire.liquid.getName() + " " + campfire.amount + " mB", mouseX, mouseY);
         }
         temperatureTip(scale, BOTTOM, container.tile.temp, mouseX, mouseY);
+        if (campfire != null || mc.thePlayer.inventory.getItemStack() != null) return;
+        for (int i = TileForge.MOLDS; i < container.tile.getSizeInventory(); i++) {
+            Slot slot = container.getSlot(i);
+            if (!slot.getHasStack() && over(slot.xDisplayPosition, slot.yDisplayPosition, 16, 16, mouseX, mouseY))
+                tip(tr("gui.primordium.forge.mold"), mouseX, mouseY);
+        }
     }
 
     @Override
