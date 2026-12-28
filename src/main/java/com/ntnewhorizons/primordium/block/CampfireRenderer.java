@@ -64,7 +64,7 @@ public class CampfireRenderer implements ISimpleBlockRenderingHandler {
     private static void part(String name, int x, int y, int z, boolean turned, int light, Map<String, IIcon> icons,
         String log) {
         GroundModel.get(name)
-            .draw(x, y, z, turned, light, icons, log);
+            .draw(x, y, z, turned ? 1 : 0, light, icons, log);
     }
 
     private static void drawWater(TileCampfire fire, int x, int y, int z, int light) {

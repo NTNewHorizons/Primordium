@@ -17,7 +17,7 @@ public class GuiVessel extends GuiPrim {
     @Override
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
         labels(tr("item.primordium.vessel.name"));
-        Map<Metal, Integer> parts = ItemVessel.getContents(container.preview());
+        Map<Metal, Integer> parts = ItemVessel.getParts(container.preview());
         if (parts == null || parts.isEmpty()) return;
         Metal metal = Metal.mix(parts);
         int units = 0;

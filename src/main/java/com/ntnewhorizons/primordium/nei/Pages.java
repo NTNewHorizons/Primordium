@@ -99,8 +99,16 @@ public class Pages {
                     new ItemStack(PBlocks.anvilStone),
                     tool(PMaterial.STONE, ToolType.HAMMER),
                     new ItemStack(Blocks.stone)));
+            list.add(
+                how(
+                    "straw_bed",
+                    new ItemStack(PBlocks.strawBed),
+                    new ItemStack(PBlocks.thatch, 2),
+                    new ItemStack(PItems.material.get("raw_hide_large"))));
             for (String size : new String[] { "small", "medium", "large" })
                 list.add(how("hide_" + size, new ItemStack(PItems.material.get("raw_hide_" + size))));
+            list.add(how("horse_meat", new ItemStack(PItems.horseMeat)));
+            list.add(how("horn", new ItemStack(PItems.material.get("horn"))));
             for (String ore : PItems.ORES)
                 if (!ore.equals("tin")) list.add(how("small_ore", PItems.smallOre.stack(ore, 1)));
         }

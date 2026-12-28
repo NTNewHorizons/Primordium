@@ -1,5 +1,6 @@
 package com.ntnewhorizons.primordium.item;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,9 @@ import net.minecraftforge.oredict.OreDictionary;
 public class ItemPropick extends PrimHandTool {
 
     private static final int RANGE = 12;
+    /** Whole layers of NTM rock, they would drown out the real ores */
+    private static final List<String> ROCKS = Arrays
+        .asList("oreHematite", "oreMalachite", "oreLimestone", "oreBauxite");
 
     public ItemPropick(PMaterial material) {
         super(ToolType.PROPICK, material, 1F);
@@ -68,9 +72,13 @@ public class ItemPropick extends PrimHandTool {
         return true;
     }
 
-    private static boolean isOre(ItemStack stack) {
-        for (int id : OreDictionary.getOreIDs(stack)) if (OreDictionary.getOreName(id)
-            .startsWith("ore")) return true;
-        return false;
+    public static boolean isOre(ItemStack stack) {
+        boolean ore = false;
+        for (int id : OreDictionary.getOreIDs(stack)) {
+            String name = OreDictionary.getOreName(id);
+            if (ROCKS.contains(name)) return false;
+            ore |= name.startsWith("ore");
+        }
+        return ore;
     }
 }

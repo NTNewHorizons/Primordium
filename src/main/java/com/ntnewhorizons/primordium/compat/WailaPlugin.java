@@ -15,6 +15,8 @@ import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 
 import com.ntnewhorizons.primordium.animal.Animals;
+import com.ntnewhorizons.primordium.block.BlockStrawBed;
+import com.ntnewhorizons.primordium.block.PBlocks;
 import com.ntnewhorizons.primordium.heat.ItemHeat;
 import com.ntnewhorizons.primordium.tile.IStatus;
 import com.ntnewhorizons.primordium.tile.TileFire;
@@ -40,6 +42,7 @@ public class WailaPlugin {
             registrar.registerNBTProvider(blocks, type);
             registrar.registerBodyProvider(blocks, type);
         }
+        registrar.registerStackProvider(blocks, BlockStrawBed.class);
         Farm farm = new Farm();
         registrar.registerNBTProvider(farm, EntityAnimal.class);
         registrar.registerBodyProvider(farm, EntityAnimal.class);
@@ -69,7 +72,7 @@ public class WailaPlugin {
 
         @Override
         public ItemStack getWailaStack(IWailaDataAccessor accessor, IWailaConfigHandler config) {
-            return null;
+            return accessor.getBlock() == PBlocks.strawBed ? new ItemStack(PBlocks.strawBed) : null;
         }
 
         @Override

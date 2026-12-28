@@ -24,6 +24,8 @@ public class Shapes {
     public static int renderId;
     public static int flatId;
     public static int campfireId;
+    public static int bedId;
+    public static int logPileId;
 
     public static class Box {
 
@@ -147,23 +149,6 @@ public class Shapes {
                 i % 4 * .25 + .25,
                 .75 + i / 4 * .25,
                 1));
-        return boxes;
-    }
-
-    /** An upright post that reaches out to the beams next to it */
-    public static List<Box> beam(IBlockAccess world, int x, int y, int z, Block self) {
-        List<Box> boxes = new ArrayList<>();
-        boolean west = world != null && world.getBlock(x - 1, y, z) == self;
-        boolean east = world != null && world.getBlock(x + 1, y, z) == self;
-        boolean north = world != null && world.getBlock(x, y, z - 1) == self;
-        boolean south = world != null && world.getBlock(x, y, z + 1) == self;
-        Block below = world == null ? null : world.getBlock(x, y - 1, z);
-        if (below == null || below == self || below.isOpaqueCube()) boxes.add(box(null, .25, 0, .25, .75, 1, .75));
-        else boxes.add(box(null, .25, .5, .25, .75, 1, .75));
-        if (west) boxes.add(box(null, 0, .5, .25, .25, 1, .75));
-        if (east) boxes.add(box(null, .75, .5, .25, 1, 1, .75));
-        if (north) boxes.add(box(null, .25, .5, 0, .75, 1, .25));
-        if (south) boxes.add(box(null, .25, .5, .75, .75, 1, 1));
         return boxes;
     }
 

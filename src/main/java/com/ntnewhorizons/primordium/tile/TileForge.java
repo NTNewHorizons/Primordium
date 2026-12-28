@@ -1,7 +1,11 @@
 package com.ntnewhorizons.primordium.tile;
 
+import java.util.List;
+
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 
 import com.ntnewhorizons.primordium.block.BlockTile;
 import com.ntnewhorizons.primordium.heat.ItemHeat;
@@ -47,10 +51,17 @@ public class TileForge extends TileFire {
         return 100;
     }
 
+    /** Dirt and wood would not take the heat */
     @Override
-    protected boolean canBurn() {
-        return BlockTile.walledSides(worldObj, xCoord, yCoord, zCoord)
-            && (BlockTile.solid(worldObj, xCoord, yCoord - 1, zCoord) || getSourceBelow() != null);
+    public boolean canBurn() {
+        return BlockTile.rockSides(worldObj, xCoord, yCoord, zCoord)
+            && (BlockTile.rock(worldObj, xCoord, yCoord - 1, zCoord) || getSourceBelow() != null);
+    }
+
+    @Override
+    public void addStatus(List<IChatComponent> lines) {
+        super.addStatus(lines);
+        if (!canBurn()) lines.add(new ChatComponentTranslation("chat.primordium.forge.pit"));
     }
 
     @Override

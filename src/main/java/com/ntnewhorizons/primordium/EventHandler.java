@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockDoublePlant;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
@@ -23,6 +24,7 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.world.BlockEvent;
 
 import com.ntnewhorizons.primordium.block.BlockCharcoal;
+import com.ntnewhorizons.primordium.block.BlockLogPile;
 import com.ntnewhorizons.primordium.block.BlockTile;
 import com.ntnewhorizons.primordium.block.PBlocks;
 import com.ntnewhorizons.primordium.heat.ItemHeat;
@@ -39,6 +41,7 @@ import com.ntnewhorizons.primordium.tile.TileLogPile;
 import com.ntnewhorizons.primordium.tile.TilePitKiln;
 
 import cpw.mods.fml.common.Loader;
+import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 
@@ -87,7 +90,7 @@ public class EventHandler {
             Primordium.proxy.takeClick(event);
             return;
         }
-        boolean fullPile = onPile && world.getBlockMetadata(x, y, z) == 3;
+        boolean fullPile = onPile && (world.getBlockMetadata(x, y, z) & ~BlockLogPile.TURNED) == 3;
         if (!world.isAirBlock(x, y + 1, z) || !fullPile && !BlockTile.solid(world, x, y, z)) return;
 
         if (Firing.accepts(held) && BlockTile.walled(world, x, y + 1, z)) {
@@ -98,7 +101,9 @@ public class EventHandler {
             Primordium.proxy.takeClick(event);
         } else if (Recipes.isLog(held)) {
             if (!world.isRemote) {
-                world.setBlock(x, y + 1, z, PBlocks.logPile);
+                // the ends of the logs face the player
+                int facing = MathHelper.floor_double(player.rotationYaw * 4F / 360F + 0.5) & 1;
+                world.setBlock(x, y + 1, z, PBlocks.logPile, facing * BlockLogPile.TURNED, 3);
                 ((TileLogPile) world.getTileEntity(x, y + 1, z)).add(held);
                 player.inventoryContainer.detectAndSendChanges();
             }
@@ -145,6 +150,26 @@ public class EventHandler {
         event.setCanceled(true);
     }
 
+    private static boolean isKnife(ItemStack stack) {
+        return stack != null && stack.getItem() instanceof IPrimTool
+            && ((IPrimTool) stack.getItem()).getType() == ToolType.KNIFE;
+    }
+
+    /** The upper half of tall grass is gone before the game asks for its drops */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onBreakTop(BlockEvent.BreakEvent event) {
+        EntityPlayer player = event.getPlayer();
+        if (event.world.isRemote || player == null
+            || player.capabilities.isCreativeMode
+            || event.block != Blocks.double_plant
+            || !BlockDoublePlant.func_149887_c(event.blockMetadata)
+            || event.world.getBlock(event.x, event.y - 1, event.z) != event.block
+            || !isKnife(player.getHeldItem())) return;
+        BlockTile.drop(event.world, event.x, event.y, event.z, new ItemStack(PItems.straw, 2));
+        player.getHeldItem()
+            .damageItem(1, player);
+    }
+
     @SubscribeEvent
     public void onDrops(BlockEvent.HarvestDropsEvent event) {
         if (event.harvester == null || event.isSilkTouching) return;
@@ -155,9 +180,7 @@ public class EventHandler {
         }
         boolean grass = event.block == Blocks.tallgrass || event.block == Blocks.double_plant
             || event.block == Blocks.deadbush;
-        if (grass && held != null
-            && held.getItem() instanceof IPrimTool
-            && ((IPrimTool) held.getItem()).getType() == ToolType.KNIFE) {
+        if (grass && isKnife(held)) {
             event.drops.add(new ItemStack(PItems.straw, event.block == Blocks.double_plant ? 2 : 1));
             held.damageItem(1, event.harvester);
         }

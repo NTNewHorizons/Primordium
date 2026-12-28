@@ -65,6 +65,7 @@ public class BlockForge extends BlockTile implements IIgnitable {
         if (world.isRemote) return true;
         if (ItemFirestarter.isFlint(held) && world.getBlockMetadata(x, y, z) == 0 && ignite(world, x, y, z))
             return true;
+        if (ItemFirestarter.isFlint(held)) BlockCharcoal.explain(world, x, y, z, player);
         player.openGui(Primordium.instance, GuiHandler.FORGE, world, x, y, z);
         return true;
     }

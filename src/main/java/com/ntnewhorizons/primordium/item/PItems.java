@@ -7,6 +7,7 @@ import java.util.Map;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemArmor.ArmorMaterial;
+import net.minecraft.item.ItemFood;
 import net.minecraft.item.ItemShears;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.oredict.OreDictionary;
@@ -30,11 +31,13 @@ public class PItems {
     private static final String[] MATERIALS = { "flux", "fire_brick", "resin", "cordage", "raw_hide_small",
         "raw_hide_medium", "raw_hide_large", "soaked_hide_small", "soaked_hide_medium", "soaked_hide_large",
         "scraped_hide_small", "scraped_hide_medium", "scraped_hide_large", "prepared_hide_small",
-        "prepared_hide_medium", "prepared_hide_large", "tannin_bark", "handstone" };
+        "prepared_hide_medium", "prepared_hide_large", "tannin_bark", "handstone", "horn" };
     private static final String[] POTTERY = { "jug", "bowl", "brick", "pot", "crucible", "fire_brick" };
 
     public static Item rock;
     public static Item straw;
+    public static Item horseMeat;
+    public static Item cookedHorseMeat;
     public static Item liquid;
     public static Item firestarter;
     public static Item bowDrill;
@@ -59,12 +62,15 @@ public class PItems {
     public static final Map<PMaterial, Item[]> armor = new EnumMap<>(PMaterial.class);
     public static final Map<PMaterial, Item> shields = new EnumMap<>(PMaterial.class);
     public static final Map<PMaterial, Item> shears = new EnumMap<>(PMaterial.class);
+    public static final Map<String, Item> instruments = new java.util.HashMap<>();
     public static final Map<ToolType, ItemToolHead> heads = new EnumMap<>(ToolType.class);
     public static final Map<PMaterial, Map<ToolType, Item>> tools = new EnumMap<>(PMaterial.class);
 
     public static void register() {
         rock = add(new ItemKnappable("rock"), "rock");
         straw = add(new ItemPrim("straw"), "straw");
+        horseMeat = add(meat("horse_meat", 3, 0.3F), "horse_meat");
+        cookedHorseMeat = add(meat("cooked_horse_meat", 8, 0.8F), "cooked_horse_meat");
         firestarter = add(new ItemFirestarter("firestarter", 8, 50), "firestarter");
         bowDrill = add(new ItemFirestarter("bow_drill", 40, 80), "bow_drill");
         flintPyrite = add(new ItemFirestarter("flint_pyrite", 64, 100), "flint_pyrite");
@@ -85,6 +91,14 @@ public class PItems {
         woodenBucket = add(new ItemDrinkware("wooden_bucket", 4), "wooden_bucket");
 
         liquid = add(new ItemLiquid(), "liquid");
+
+        instrument("flute", "note.harp", 1, 12);
+        instrument("lyre", "note.harp", 0.5F, 24);
+        instrument("ox_horn", "note.bass", 0.5F, 24);
+        instrument("conch", "note.bass", 0.5F, 18);
+        instrument("bugle", "note.pling", 0.5F, 24);
+        instrument("drum", "note.bd", 0.5F, 24);
+        instrument("small_drum", "note.snare", 0.5F, 24);
 
         int molds = ToolType.values().length + 1;
         String[] clay = new String[molds + 2 + POTTERY.length];
@@ -110,10 +124,25 @@ public class PItems {
 
         for (int i = 0; i < ORES.length; i++)
             OreDictionary.registerOre("oreSmall" + ORE_DICT[i], new ItemStack(smallOre, 1, i));
+        for (String name : new String[] { "listAllmeatraw", "listAllhorseraw" })
+            OreDictionary.registerOre(name, horseMeat);
+        for (String name : new String[] { "listAllmeatcooked", "listAllhorsecooked" })
+            OreDictionary.registerOre(name, cookedHorseMeat);
         for (int i = 0; i < INGOTS.length; i++)
             OreDictionary.registerOre("ingot" + ingotMetal(i).dict, new ItemStack(ingot, 1, i));
         for (ItemPart part : parts.values()) for (Metal metal : Metal.values()) if (ItemPart.exists(metal))
             OreDictionary.registerOre(part.kind.dict + metal.dict, new ItemStack(part, 1, metal.ordinal()));
+    }
+
+    private static void instrument(String name, String sound, float lowest, int notes) {
+        instruments.put(name, add(new ItemInstrument(name, sound, lowest, notes), name));
+    }
+
+    /** As filling as beef */
+    private static Item meat(String name, int hunger, float saturation) {
+        return new ItemFood(hunger, saturation, true).setUnlocalizedName(Primordium.MODID + "." + name)
+            .setTextureName(Primordium.MODID + ":" + name)
+            .setCreativeTab(Primordium.TAB);
     }
 
     private static void registerGear(PMaterial metal) {

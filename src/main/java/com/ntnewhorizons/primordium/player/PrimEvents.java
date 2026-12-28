@@ -15,7 +15,6 @@ import com.ntnewhorizons.primordium.item.IPrimTool;
 import com.ntnewhorizons.primordium.item.ItemShield;
 import com.ntnewhorizons.primordium.item.PItems;
 import com.ntnewhorizons.primordium.item.ToolType;
-import com.ntnewhorizons.primordium.world.CaveIn;
 
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -31,14 +30,12 @@ public class PrimEvents {
         if (player.ticksExisted % 40 == 0) Progress.check(player);
     }
 
-    /** The block is already gone here, so what was above it can come down */
     @SubscribeEvent(priority = EventPriority.LOW)
     public void onHarvest(BlockEvent.HarvestDropsEvent event) {
         if (event.world.isRemote || event.harvester == null) return;
         Block block = event.block;
         if (block.isWood(event.world, event.x, event.y, event.z) && event.world.rand.nextInt(8) == 0)
             event.drops.add(new ItemStack(PItems.material.get("resin")));
-        CaveIn.onMined(event.world, event.x, event.y, event.z, block, event.harvester);
     }
 
     /** Crushing breaks bones, points slip between them, blades are for flesh */

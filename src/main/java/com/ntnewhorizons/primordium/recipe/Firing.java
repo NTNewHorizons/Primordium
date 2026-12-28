@@ -20,7 +20,7 @@ public class Firing {
         if (stack.getItem() == PItems.vessel) {
             ItemStack vessel = stack.copy();
             ItemHeat.set(vessel, KILN_HEAT);
-            if (ItemVessel.getMetal(vessel) == null && !ItemVessel.melt(vessel)) ItemHeat.clear(vessel);
+            if (!ItemVessel.melt(vessel) && ItemVessel.getMetal(vessel) == null) ItemHeat.clear(vessel);
             return vessel;
         }
         if (stack.getItem() != PItems.unfired) return stack;

@@ -1,6 +1,5 @@
 package com.ntnewhorizons.primordium.building;
 
-import java.util.List;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -13,7 +12,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.DamageSource;
-import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
 import com.ntnewhorizons.primordium.Config;
@@ -21,7 +19,6 @@ import com.ntnewhorizons.primordium.Primordium;
 import com.ntnewhorizons.primordium.block.BlockPrim;
 import com.ntnewhorizons.primordium.block.IIgnitable;
 import com.ntnewhorizons.primordium.block.PBlocks;
-import com.ntnewhorizons.primordium.block.Shapes;
 import com.ntnewhorizons.primordium.item.ItemFirestarter;
 import com.ntnewhorizons.primordium.item.PItems;
 import com.ntnewhorizons.primordium.tile.TileMachine;
@@ -182,6 +179,37 @@ public class Simple {
         }
     }
 
+    /** Slows down whatever walks through it, two of them and a large hide make a bed */
+    public static class Thatch extends Partial {
+
+        public Thatch() {
+            super("thatch", Material.grass);
+            setHardness(0.6F);
+            setStepSound(soundTypeGrass);
+            setLightOpacity(255);
+        }
+
+        @Override
+        public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hx,
+            float hy, float hz) {
+            ItemStack held = player.getHeldItem();
+            if (held == null || held.getItem() != PItems.material.get("raw_hide_large")) return false;
+            if (!world.isRemote && PBlocks.strawBed.make(world, x, y, z, player)) useOne(player);
+            return true;
+        }
+
+        @Override
+        public void onEntityCollidedWithBlock(World world, int x, int y, int z, Entity entity) {
+            entity.motionX *= 0.6;
+            entity.motionZ *= 0.6;
+        }
+
+        @Override
+        public AxisAlignedBB getCollisionBoundingBoxFromPool(World world, int x, int y, int z) {
+            return null;
+        }
+    }
+
     /** Puts one more of the held block under the lowest one of the column */
     private static boolean extend(World world, int x, int y, int z, EntityPlayer player, Block block) {
         if (player.getHeldItem() == null || player.getHeldItem()
@@ -197,42 +225,4 @@ public class Simple {
         return true;
     }
 
-    /** Holds the rock around it, see CaveIn */
-    public static class Beam extends Partial implements Shapes.IShaped {
-
-        public Beam() {
-            super("support_beam", Material.wood);
-            setHardness(2F);
-            setStepSound(soundTypeWood);
-        }
-
-        @Override
-        public void setBlockBoundsBasedOnState(IBlockAccess world, int x, int y, int z) {
-            float[] all = { 1, 1, 1, 0, 0, 0 };
-            for (Shapes.Box box : getBoxes(world, x, y, z, 0)) for (int i = 0; i < 6; i++)
-                all[i] = i < 3 ? Math.min(all[i], box.size[i]) : Math.max(all[i], box.size[i]);
-            setBlockBounds(all[0], all[1], all[2], all[3], all[4], all[5]);
-        }
-
-        @Override
-        public void addCollisionBoxesToList(World world, int x, int y, int z, AxisAlignedBB mask, List list,
-            Entity entity) {
-            for (Shapes.Box box : getBoxes(world, x, y, z, 0)) {
-                float[] s = box.size;
-                AxisAlignedBB bounds = AxisAlignedBB
-                    .getBoundingBox(x + s[0], y + s[1], z + s[2], x + s[3], y + s[4], z + s[5]);
-                if (bounds.intersectsWith(mask)) list.add(bounds);
-            }
-        }
-
-        @Override
-        public List<Shapes.Box> getBoxes(IBlockAccess world, int x, int y, int z, int meta) {
-            return Shapes.beam(world, x, y, z, this);
-        }
-
-        @Override
-        public int getRenderType() {
-            return Shapes.renderId;
-        }
-    }
 }

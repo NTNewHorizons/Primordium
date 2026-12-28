@@ -26,7 +26,7 @@ import cpw.mods.fml.client.registry.ISimpleBlockRenderingHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
-/** TerraFirmaCraft's own model files: loose stones, ores and sticks, and the parts of the campfire */
+/** TerraFirmaCraft's own model files: loose stones, ores and sticks, the parts of the campfire and the straw bed */
 @SideOnly(Side.CLIENT)
 public class GroundModel {
 
@@ -148,6 +148,18 @@ public class GroundModel {
         return out;
     }
 
+    /** Quarter turns around the middle of the block, gives x and z */
+    private static float[] turn(float[] corner, int turns) {
+        float x = corner[0];
+        float z = corner[2];
+        for (int i = 0; i < turns; i++) {
+            float old = x;
+            x = 1 - z;
+            z = old;
+        }
+        return new float[] { x, z };
+    }
+
     /**
      * @param window left, top and size of the solid part of the picture, or null when all of it is solid
      */
@@ -163,26 +175,20 @@ public class GroundModel {
                 shiftV = shift(quad, 4, window[1], window[2]);
             }
             for (float[] c : quad.corners) {
-                float cx = c[0];
-                float cz = c[2];
-                for (int i = 0; i < turns; i++) {
-                    float old = cx;
-                    cx = 1 - cz;
-                    cz = old;
-                }
+                float[] at = turn(c, turns);
                 float u = c[3] + shiftU;
                 float v = c[4] + shiftV;
                 if (window != null) {
                     u = Math.min(u, window[0] + window[2]);
                     v = Math.min(v, window[1] + window[2]);
                 }
-                t.addVertexWithUV(x + cx, y + c[1], z + cz, icon.getInterpolatedU(u), icon.getInterpolatedV(v));
+                t.addVertexWithUV(x + at[0], y + c[1], z + at[1], icon.getInterpolatedU(u), icon.getInterpolatedV(v));
             }
         }
     }
 
     /** Every side in its own picture. What glows is drawn at full brightness. */
-    void draw(double x, double y, double z, boolean turned, int light, Map<String, IIcon> icons, String log) {
+    void draw(double x, double y, double z, int turns, int light, Map<String, IIcon> icons, String log) {
         Tessellator t = Tessellator.instance;
         for (Quad quad : quads) {
             String name = quad.texture.equals("coals") && log != null ? log : quad.texture;
@@ -191,15 +197,18 @@ public class GroundModel {
             boolean glows = name.equals("campfire_fire") || name.equals("hot_coals")
                 || name.equals("log_red")
                 || name.equals("log_white");
-            float shade = glows ? 1 : SHADES[quad.side];
+            float shade = glows ? 1 : SHADES[turns % 2 == 1 && quad.side > 1 ? 7 - quad.side : quad.side];
             t.setBrightness(glows ? 0xF000F0 : light);
             t.setColorOpaque_F(shade, shade, shade);
-            for (float[] c : quad.corners) t.addVertexWithUV(
-                x + (turned ? 1 - c[2] : c[0]),
-                y + c[1],
-                z + (turned ? c[0] : c[2]),
-                icon.getInterpolatedU(c[3]),
-                icon.getInterpolatedV(c[4]));
+            for (float[] c : quad.corners) {
+                float[] at = turn(c, turns);
+                t.addVertexWithUV(
+                    x + at[0],
+                    y + c[1],
+                    z + at[1],
+                    icon.getInterpolatedU(c[3]),
+                    icon.getInterpolatedV(c[4]));
+            }
         }
     }
 

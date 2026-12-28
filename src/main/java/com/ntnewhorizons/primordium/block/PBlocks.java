@@ -49,7 +49,8 @@ public class PBlocks {
     public static Block spear;
     public static Block torch;
     public static Block torchOut;
-    public static Block supportBeam;
+    public static Block thatch;
+    public static BlockStrawBed strawBed;
     public static Block groundRock;
     public static Block groundStick;
     public static final Map<PMaterial, Block> anvils = new EnumMap<>(PMaterial.class);
@@ -89,7 +90,8 @@ public class PBlocks {
         spear = add(new Simple.Spear(), "planted_spear");
         torch = add(new Simple.Torch(true), "torch");
         torchOut = add(new Simple.Torch(false), "torch_out");
-        supportBeam = add(new Simple.Beam(), "support_beam");
+        thatch = add(new Simple.Thatch(), "thatch");
+        strawBed = add(new BlockStrawBed(), "straw_bed");
         groundRock = add(new BlockGroundStone("rock", new ItemStack(PItems.rock)), "ground_rock");
         groundStick = add(new BlockGroundStone("stick", new ItemStack(Items.stick)), "ground_stick");
         for (String ore : PItems.ORES) if (!ore.equals("tin"))

@@ -14,6 +14,7 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
+import com.ntnewhorizons.primordium.block.BlockCharcoal;
 import com.ntnewhorizons.primordium.block.IIgnitable;
 import com.ntnewhorizons.primordium.block.PBlocks;
 import com.ntnewhorizons.primordium.recipe.Recipes;
@@ -84,6 +85,7 @@ public class ItemFirestarter extends ItemPrim {
 
         Block block = world.getBlock(x, y, z);
         if (block instanceof IIgnitable) {
+            BlockCharcoal.explain(world, x, y, z, player);
             if (world.rand.nextInt(100) < chance) ((IIgnitable) block).ignite(world, x, y, z);
             return stack;
         }

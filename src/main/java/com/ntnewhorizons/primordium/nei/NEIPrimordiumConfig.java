@@ -21,6 +21,7 @@ public class NEIPrimordiumConfig implements IConfigureNEI {
             for (ItemStack station : handler.stations()) API.addRecipeCatalyst(station, handler.getOverlayIdentifier());
         }
         for (int i = 0; i < PItems.INGOTS.length; i++) hide(new ItemStack(PItems.ingot, 1, i));
+        API.hideItem(new ItemStack(PBlocks.strawBed));
         hide(new ItemStack(PItems.fireClay));
         hide(new ItemStack(PItems.material.get("fire_brick")));
         hide(new ItemStack(PBlocks.fireBricks));

@@ -8,10 +8,13 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
 import com.ntnewhorizons.primordium.item.ItemFirestarter;
+import com.ntnewhorizons.primordium.tile.TileForge;
 
 /** Metadata is the number of layers minus one */
 public class BlockCharcoal extends BlockPrim implements IIgnitable {
@@ -29,7 +32,10 @@ public class BlockCharcoal extends BlockPrim implements IIgnitable {
         float hz) {
         ItemStack held = player.getHeldItem();
         if (held == null || held.getItem() instanceof ItemFirestarter) return false;
-        if (ItemFirestarter.isFlint(held)) return world.isRemote || ignite(world, x, y, z);
+        if (ItemFirestarter.isFlint(held)) {
+            if (!world.isRemote && !ignite(world, x, y, z)) explain(world, x, y, z, player);
+            return true;
+        }
         int meta = world.getBlockMetadata(x, y, z);
         if (!isCharcoal(held) || meta >= 7) return false;
         if (!world.isRemote) {
@@ -62,11 +68,24 @@ public class BlockCharcoal extends BlockPrim implements IIgnitable {
         player.inventoryContainer.detectAndSendChanges();
     }
 
+    private static boolean isPit(World world, int x, int y, int z) {
+        return BlockTile.rock(world, x, y - 1, z) && BlockTile.rockSides(world, x, y, z);
+    }
+
+    /** Tells why a full pile or a forge doesn't light */
+    public static void explain(World world, int x, int y, int z, EntityPlayer player) {
+        Block block = world.getBlock(x, y, z);
+        TileEntity tile = world.getTileEntity(x, y, z);
+        boolean open = block == PBlocks.charcoal ? world.getBlockMetadata(x, y, z) >= 6 && !isPit(world, x, y, z)
+            : tile instanceof TileForge && !((TileForge) tile).canBurn();
+        if (open) player.addChatMessage(new ChatComponentTranslation("chat.primordium.forge.pit"));
+    }
+
     /** A nearly full pile in a stone pit becomes a forge */
     @Override
     public boolean ignite(World world, int x, int y, int z) {
         int layers = world.getBlockMetadata(x, y, z) + 1;
-        if (layers < 7 || !BlockTile.walled(world, x, y, z)) return false;
+        if (layers < 7 || !isPit(world, x, y, z)) return false;
         world.setBlock(x, y, z, PBlocks.forge, 1, 3);
         return PBlocks.forge.start(world, x, y, z, layers);
     }

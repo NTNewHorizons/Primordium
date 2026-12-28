@@ -39,6 +39,18 @@ public abstract class BlockTile extends BlockPrim implements ITileEntityProvider
             .isNormalCube(world, x, y, z);
     }
 
+    /** Stone, cobblestone, bricks */
+    public static boolean rock(World world, int x, int y, int z) {
+        return solid(world, x, y, z) && world.getBlock(x, y, z)
+            .getMaterial() == Material.rock;
+    }
+
+    public static boolean rockSides(World world, int x, int y, int z) {
+        return rock(world, x - 1, y, z) && rock(world, x + 1, y, z)
+            && rock(world, x, y, z - 1)
+            && rock(world, x, y, z + 1);
+    }
+
     public static boolean walled(World world, int x, int y, int z) {
         return solid(world, x, y - 1, z) && walledSides(world, x, y, z);
     }

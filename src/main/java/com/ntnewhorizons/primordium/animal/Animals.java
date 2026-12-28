@@ -1,6 +1,7 @@
 package com.ntnewhorizons.primordium.animal;
 
 import java.util.List;
+import java.util.Random;
 
 import net.minecraft.entity.EntityAgeable;
 import net.minecraft.entity.item.EntityItem;
@@ -185,6 +186,25 @@ public class Animals {
             new ChatComponentTranslation("chat.primordium.animal.sex." + (isMale(animal) ? "male" : "female")),
             getFamiliarity(animal),
             Math.max(0, due - today(animal)));
+    }
+
+    /** As much as a cow gives, dead horses have nothing on their bones */
+    @SubscribeEvent
+    public void onHorseDrops(LivingDropsEvent event) {
+        if (!(event.entityLiving instanceof EntityHorse) || event.entity.worldObj.isRemote
+            || event.entityLiving.isChild()
+            || ((EntityHorse) event.entityLiving).getHorseType() > 2) return;
+        Random rand = event.entity.worldObj.rand;
+        int count = 1 + rand.nextInt(3) + rand.nextInt(1 + Math.max(0, event.lootingLevel));
+        drop(event, new ItemStack(event.entity.isBurning() ? PItems.cookedHorseMeat : PItems.horseMeat, count));
+    }
+
+    @SubscribeEvent
+    public void onCowDrops(LivingDropsEvent event) {
+        if (!(event.entityLiving instanceof EntityCow) || event.entity.worldObj.isRemote
+            || event.entityLiving.isChild()
+            || event.entity.worldObj.rand.nextInt(3) != 0) return;
+        drop(event, new ItemStack(PItems.material.get("horn")));
     }
 
     /** Leather has to be made, animals and monsters only leave a raw hide */

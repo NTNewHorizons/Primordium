@@ -60,6 +60,10 @@ public class Recipes {
             PBlocks.fireBricks.setCreativeTab(null);
         }
         OreDictionary.registerOre("clayFire", PItems.fireClay);
+        for (String state : new String[] { "raw", "scraped", "prepared" })
+            for (String size : new String[] { "medium", "large" })
+                OreDictionary.registerOre("primHide", m(state + "_hide_" + size));
+        GameRegistry.addSmelting(PItems.horseMeat, new ItemStack(PItems.cookedHorseMeat), 0.35F);
         for (PMaterial material : PMaterial.values())
             for (ToolType type : new ToolType[] { ToolType.KNIFE, ToolType.HAMMER, ToolType.SAW }) {
                 Item tool = PItems.tools.get(material)
@@ -104,6 +108,7 @@ public class Recipes {
         shaped(new ItemStack(Blocks.cobblestone), "RR", "RR", 'R', PItems.rock);
         mixed(new ItemStack(Items.stick, 4), "logWood", hammer);
         mixed(new ItemStack(cordage, 2), PItems.straw, PItems.straw, PItems.straw);
+        shaped(PBlocks.thatch, "SS", "SS", 'S', PItems.straw);
         mixed(PItems.spear, "stickWood", "stickWood", cordage, knife);
         mixed(new ItemStack(m("flux"), 2), PItems.rock, PItems.rock, hammer);
         shaped(new ItemStack(m("handstone")), "S  ", "RRR", 'S', "stickWood", 'R', PItems.rock);
@@ -116,8 +121,17 @@ public class Recipes {
         shaped(PBlocks.barrel, "P P", "PSP", "PPP", 'P', "plankWood", 'S', m("resin"));
         shaped(PItems.woodenBucket, "PCP", " P ", 'P', "plankWood", 'C', cordage);
         shaped(PBlocks.sluice, "  S", " SP", "SPP", 'S', "stickWood", 'P', "plankWood");
-        shaped(new ItemStack(PBlocks.supportBeam, 4), "L", "L", "S", 'L', "logWood", 'S', saw);
         shaped(PBlocks.bellows, "PPP", "LLL", "PPP", 'P', "plankWood", 'L', Items.leather);
+        // music
+        Map<String, Item> music = PItems.instruments;
+        mixed(music.get("flute"), Items.bone, Items.bone, knife);
+        shaped(music.get("lyre"), "SSS", "CCC", "PPP", 'S', "stickWood", 'C', Items.string, 'P', "plankWood");
+        mixed(music.get("ox_horn"), m("horn"), knife);
+        Item clam = Harvest.find("clamrawItem");
+        if (clam != null) mixed(music.get("conch"), clam, clam, clam, hammer);
+        shaped(music.get("bugle"), "  B", "BB ", 'B', "ingotBronze");
+        shaped(music.get("drum"), "HHH", "P P", "PPP", 'H', "primHide", 'P', "plankWood");
+        shaped(music.get("small_drum"), "HH", "PP", 'H', "primHide", 'P', "plankWood");
         // metal
         for (Map.Entry<PMaterial, Block> anvil : PBlocks.anvils.entrySet())
             shaped(anvil.getValue(), "III", " I ", "III", 'I', "ingotDouble" + anvil.getKey().metal.dict);

@@ -49,8 +49,10 @@ public class CommonProxy {
             MinecraftForge.EVENT_BUS.register(new com.ntnewhorizons.primordium.compat.Tinkers.Handler());
         sendHandlerInfo();
         NetworkRegistry.INSTANCE.registerGuiHandler(Primordium.instance, new GuiHandler());
-        // after every ore generator, so the veins are already there
-        GameRegistry.registerWorldGenerator(new GroundStones(), 1000);
+        // after NTM, so the veins are already there
+        GroundStones stones = new GroundStones();
+        GameRegistry.registerWorldGenerator(stones, 1000);
+        MinecraftForge.ORE_GEN_BUS.register(stones);
         EventHandler handler = new EventHandler();
         MinecraftForge.EVENT_BUS.register(handler);
         FMLCommonHandler.instance()

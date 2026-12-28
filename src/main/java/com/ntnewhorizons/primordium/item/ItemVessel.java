@@ -101,10 +101,19 @@ public class ItemVessel extends ItemPrim {
         return parts;
     }
 
+    /** The same together with the metal that is already molten or has set in there */
+    public static Map<Metal, Integer> getParts(ItemStack vessel) {
+        Map<Metal, Integer> parts = getContents(vessel);
+        Metal metal = getMetal(vessel);
+        if (parts != null && metal != null) parts.merge(metal, getUnits(vessel), Integer::sum);
+        return parts;
+    }
+
     /** Turns the ores into liquid metal once the vessel is hot enough. A wrong mix stays solid. */
     public static boolean melt(ItemStack vessel) {
-        Map<Metal, Integer> parts = getContents(vessel);
-        if (parts == null || parts.isEmpty()) return false;
+        Map<Metal, Integer> contents = getContents(vessel);
+        if (contents == null || contents.isEmpty()) return false;
+        Map<Metal, Integer> parts = getParts(vessel);
         Metal metal = Metal.mix(parts);
         if (metal == null) return false;
         int units = 0;
@@ -121,7 +130,7 @@ public class ItemVessel extends ItemPrim {
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
         if (world.isRemote) return stack;
-        int gui = getMetal(stack) == null ? GuiHandler.VESSEL : GuiHandler.POUR;
+        int gui = isLiquid(stack) ? GuiHandler.POUR : GuiHandler.VESSEL;
         player.openGui(Primordium.instance, gui, world, 0, 0, 0);
         return stack;
     }
@@ -133,7 +142,6 @@ public class ItemVessel extends ItemPrim {
         if (metal != null) {
             list.add(EnumChatFormatting.GOLD + metal.getName() + ": " + getUnits(stack));
             if (!isLiquid(stack)) list.add(StatCollector.translateToLocal("tip.primordium.solid"));
-            return;
         }
         for (ItemStack item : getItems(stack))
             if (item != null) list.add(item.stackSize + " x " + item.getDisplayName());

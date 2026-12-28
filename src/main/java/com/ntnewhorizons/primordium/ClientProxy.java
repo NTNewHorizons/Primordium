@@ -39,6 +39,14 @@ public class ClientProxy extends CommonProxy {
             .getNextAvailableRenderId();
         cpw.mods.fml.client.registry.RenderingRegistry
             .registerBlockHandler(new com.ntnewhorizons.primordium.block.CampfireRenderer());
+        com.ntnewhorizons.primordium.block.Shapes.bedId = cpw.mods.fml.client.registry.RenderingRegistry
+            .getNextAvailableRenderId();
+        cpw.mods.fml.client.registry.RenderingRegistry
+            .registerBlockHandler(new com.ntnewhorizons.primordium.block.BlockStrawBed.Renderer());
+        com.ntnewhorizons.primordium.block.Shapes.logPileId = cpw.mods.fml.client.registry.RenderingRegistry
+            .getNextAvailableRenderId();
+        cpw.mods.fml.client.registry.RenderingRegistry
+            .registerBlockHandler(new com.ntnewhorizons.primordium.block.BlockLogPile.Renderer());
         cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
             com.ntnewhorizons.primordium.entity.EntityThrownItem.class,
             new com.ntnewhorizons.primordium.entity.RenderThrownItem());

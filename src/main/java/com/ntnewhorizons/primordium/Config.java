@@ -22,8 +22,6 @@ public class Config {
     public static boolean planksNeedSaw = true;
     public static boolean fellTrees = true;
 
-    public static boolean landslides = true;
-    public static float caveInChance = 0.04F;
     public static int torchDays = 3;
     public static boolean animals = true;
     public static boolean hides = true;
@@ -74,18 +72,6 @@ public class Config {
             true,
             "Primordium axes cut down the whole tree. Off when Smart Tree Felling is installed");
 
-        landslides = bool(
-            SURVIVAL,
-            "landslides",
-            true,
-            "Dirt, clay and cobblestone fall when a player digs away what holds them");
-        caveInChance = configuration.getFloat(
-            "caveInChance",
-            SURVIVAL,
-            0.04F,
-            0,
-            1,
-            "Chance that mining rock below y 60 brings the ceiling down, 0 turns it off");
         torchDays = configuration
             .getInt("torchDays", SURVIVAL, 3, 0, 1000, "Days a primitive torch burns, 0 is forever");
         animals = bool(

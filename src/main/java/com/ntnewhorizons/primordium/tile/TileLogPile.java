@@ -7,6 +7,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.ntnewhorizons.primordium.Config;
+import com.ntnewhorizons.primordium.block.BlockLogPile;
 import com.ntnewhorizons.primordium.block.PBlocks;
 import com.ntnewhorizons.primordium.recipe.Recipes;
 
@@ -73,7 +74,9 @@ public class TileLogPile extends TileInv implements IStatus {
     }
 
     private void update() {
-        worldObj.setBlockMetadataWithNotify(xCoord, yCoord, zCoord, (count() - 1) / 4 + (done >= 0 ? 4 : 0), 3);
+        int turned = worldObj.getBlockMetadata(xCoord, yCoord, zCoord) & BlockLogPile.TURNED;
+        int meta = (count() - 1) / 4 + (done >= 0 ? BlockLogPile.BURNING : 0) + turned;
+        worldObj.setBlockMetadataWithNotify(xCoord, yCoord, zCoord, meta, 3);
         markDirty();
     }
 

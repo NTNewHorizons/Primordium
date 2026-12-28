@@ -58,6 +58,7 @@ public class ContainerVessel extends ContainerPrim {
         ItemStack[] items = new ItemStack[ItemVessel.SLOTS];
         for (int i = 0; i < items.length; i++) items[i] = ((Slot) inventorySlots.get(i)).getStack();
         ItemVessel.setItems(copy, items);
+        if (vessel() != null) ItemVessel.setMetal(copy, ItemVessel.getMetal(vessel()), ItemVessel.getUnits(vessel()));
         return copy;
     }
 
