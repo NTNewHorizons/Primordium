@@ -20,7 +20,10 @@ public class LateMixins implements ILateMixinLoader {
     @Override
     public @Nonnull List<String> getMixins(Set<String> loadedMods) {
         List<String> mixins = new ArrayList<>();
-        if (loadedMods.contains("hbm")) mixins.add("MixinBrickFurnace");
+        if (loadedMods.contains("hbm")) {
+            mixins.add("MixinBrickFurnace");
+            mixins.add("MixinMartianBase");
+        }
         if (loadedMods.contains("TConstruct")) mixins.add("MixinSlabFurnace");
         return mixins;
     }
